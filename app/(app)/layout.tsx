@@ -1,0 +1,48 @@
+import { MobileNav, Sidebar } from "@/components/app-nav";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { logout } from "@/app/auth/actions";
+import { getSession } from "@/lib/auth";
+
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const { user, profile, shop } = await getSession();
+
+  // Logged in but not linked to any shop (e.g. signed up after the owner).
+  if (!profile || !shop) {
+    return (
+      <main className="flex min-h-dvh items-center justify-center bg-muted/40 p-4">
+        <Card className="w-full max-w-sm">
+          <CardHeader>
+            <CardTitle>No shop access</CardTitle>
+            <CardDescription>
+              {user.email} is not linked to a shop yet. Ask the shop owner to add you as staff.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form action={logout}>
+              <Button type="submit" variant="outline" className="w-full">
+                Log out
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      </main>
+    );
+  }
+
+  const navProps = {
+    shopName: shop.name,
+    userName: profile.fullName ?? user.email ?? "",
+    role: profile.role,
+  };
+
+  return (
+    <div className="flex min-h-dvh bg-muted/30">
+      <Sidebar {...navProps} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <MobileNav {...navProps} />
+        <main className="mx-auto w-full max-w-5xl flex-1 p-4 pb-24 md:p-8 md:pb-8">{children}</main>
+      </div>
+    </div>
+  );
+}
