@@ -141,8 +141,34 @@ export const itemImages = pgTable(
   (t) => [index("item_images_item_idx").on(t.itemId)],
 );
 
+export const customers = pgTable(
+  "customers",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    shopId: uuid("shop_id")
+      .notNull()
+      .references(() => shops.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    // 10-digit Indian mobile number, without +91.
+    phone: text("phone").notNull(),
+    address: text("address"),
+    // Decides CGST+SGST vs IGST on bills.
+    state: text("state"),
+    pan: text("pan"),
+    // Only the last 4 digits are ever stored.
+    aadhaarLast4: text("aadhaar_last4"),
+    dob: date("dob", { mode: "string" }),
+    anniversary: date("anniversary", { mode: "string" }),
+    notes: text("notes"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("customers_shop_phone_idx").on(t.shopId, t.phone)],
+);
+
 export type Shop = typeof shops.$inferSelect;
 export type Profile = typeof profiles.$inferSelect;
 export type MetalRate = typeof metalRates.$inferSelect;
 export type Category = typeof categories.$inferSelect;
 export type Item = typeof items.$inferSelect;
+export type Customer = typeof customers.$inferSelect;

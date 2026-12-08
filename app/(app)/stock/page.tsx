@@ -7,6 +7,8 @@ import { getSession } from "@/lib/auth";
 import { PAGE_SIZE, listCategories, listItems, stockSummary, type StockFilters } from "@/lib/stock";
 import { METALS, PURITIES, STATUSES, selectClass, statusLabel } from "@/lib/stock-config";
 import { formatGrams } from "@/lib/weight";
+import { LabelSelection } from "./label-selection";
+import { ScanButton } from "./scan-button";
 
 export const metadata = { title: "Stock" };
 
@@ -45,9 +47,12 @@ export default async function StockPage({
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-2xl font-semibold tracking-tight">Stock</h1>
-        <Link href="/stock/new" className={buttonVariants({ size: "lg" })}>
-          <Plus /> Add item
-        </Link>
+        <div className="flex gap-2">
+          <ScanButton />
+          <Link href="/stock/new" className={buttonVariants({ size: "lg" })}>
+            <Plus /> Add item
+          </Link>
+        </div>
       </div>
 
       <Card>
@@ -151,38 +156,46 @@ export default async function StockPage({
         {total} {total === 1 ? "item" : "items"}
       </p>
 
-      <ul className="grid gap-2 sm:grid-cols-2">
-        {rows.map(({ item, category, photo }) => (
-          <li key={item.id}>
-            <Link
-              href={`/stock/${item.id}`}
-              className="flex items-center gap-3 rounded-lg border bg-background p-2 hover:bg-muted"
-            >
-              <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted">
-                {photo ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={photo} alt="" loading="lazy" className="size-full object-cover" />
-                ) : (
-                  <Camera className="size-5 text-muted-foreground" />
-                )}
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold">
-                  {item.tagNo} · {item.name || category}
-                </p>
-                <p className="truncate text-xs text-muted-foreground">
-                  {category} · <span className="capitalize">{item.metal}</span> {item.purity}
-                  {item.huid ? ` · ${item.huid}` : ""}
-                </p>
-                <p className="text-sm tabular-nums">Net {formatGrams(item.netWt)}</p>
-              </div>
-              {item.status !== "in_stock" && (
-                <span className="shrink-0 rounded-full border px-2 py-0.5 text-xs">{statusLabel(item.status)}</span>
-              )}
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {rows.length > 0 && (
+        <LabelSelection key={pageHref(page)}>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {rows.map(({ item, category, photo }) => (
+              <li key={item.id} className="flex items-center gap-2">
+                <label className="flex shrink-0 items-center self-stretch px-1">
+                  <input type="checkbox" name="id" value={item.id} className="size-5 accent-primary" />
+                  <span className="sr-only">Select {item.tagNo} for label printing</span>
+                </label>
+                <Link
+                  href={`/stock/${item.id}`}
+                  className="flex min-w-0 flex-1 items-center gap-3 rounded-lg border bg-background p-2 hover:bg-muted"
+                >
+                  <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted">
+                    {photo ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={photo} alt="" loading="lazy" className="size-full object-cover" />
+                    ) : (
+                      <Camera className="size-5 text-muted-foreground" />
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold">
+                      {item.tagNo} · {item.name || category}
+                    </p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {category} · <span className="capitalize">{item.metal}</span> {item.purity}
+                      {item.huid ? ` · ${item.huid}` : ""}
+                    </p>
+                    <p className="text-sm tabular-nums">Net {formatGrams(item.netWt)}</p>
+                  </div>
+                  {item.status !== "in_stock" && (
+                    <span className="shrink-0 rounded-full border px-2 py-0.5 text-xs">{statusLabel(item.status)}</span>
+                  )}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </LabelSelection>
+      )}
 
       {pages > 1 && (
         <div className="flex items-center justify-center gap-3">

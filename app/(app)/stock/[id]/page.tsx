@@ -1,4 +1,7 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Printer } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import { getSession } from "@/lib/auth";
 import { paiseToRupeesInput } from "@/lib/money";
 import { getItem, listCategories } from "@/lib/stock";
@@ -20,7 +23,12 @@ export default async function EditItemPage({ params }: { params: Promise<{ id: s
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold tracking-tight">Item {item.tagNo}</h1>
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="text-2xl font-semibold tracking-tight">Item {item.tagNo}</h1>
+        <Link href={`/print/labels?id=${item.id}`} className={buttonVariants({ variant: "outline", size: "lg" })}>
+          <Printer /> Print label
+        </Link>
+      </div>
       <ItemForm
         key={item.updatedAt.toISOString()}
         shopId={profile.shopId}

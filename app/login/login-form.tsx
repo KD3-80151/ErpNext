@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { keepValuesOnSubmit } from "@/lib/form";
 
 export function LoginForm({ notice, showSignup }: { notice?: string; showSignup: boolean }) {
   const [state, action, pending] = useActionState(login, undefined);
@@ -18,7 +19,7 @@ export function LoginForm({ notice, showSignup }: { notice?: string; showSignup:
         <CardDescription>Use your email and password.</CardDescription>
       </CardHeader>
       <CardContent>
-        <form action={action} className="flex flex-col gap-4">
+        <form action={action} onSubmit={keepValuesOnSubmit(action)} className="flex flex-col gap-4">
           {notice && <p className="text-sm text-amber-700">{notice}</p>}
           <div className="grid gap-2">
             <Label htmlFor="email">Email</Label>

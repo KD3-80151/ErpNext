@@ -173,3 +173,16 @@ export async function saveItem(itemId: string | null, formData: FormData): Promi
   revalidatePath("/stock");
   return result;
 }
+
+/** Used by the camera scanner: item id for a scanned tag number, or null. */
+export async function findItemByTag(code: string): Promise<string | null> {
+  const { profile } = await getSession();
+  if (!profile) return null;
+  const tagNo = String(code).trim().toUpperCase().slice(0, 30);
+  const [row] = await db
+    .select({ id: items.id })
+    .from(items)
+    .where(and(eq(items.shopId, profile.shopId), eq(items.tagNo, tagNo)))
+    .limit(1);
+  return row?.id ?? null;
+}

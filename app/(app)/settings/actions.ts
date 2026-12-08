@@ -7,6 +7,7 @@ import { db } from "@/db";
 import { shops } from "@/db/schema";
 import { getSession } from "@/lib/auth";
 import { INDIA_STATES } from "@/lib/india-states";
+import { LABEL_LIMITS } from "@/lib/label";
 
 export type SettingsState = { error?: string; saved?: boolean } | undefined;
 
@@ -108,4 +109,37 @@ export async function removeLogoUrl(): Promise<{ error?: string }> {
   await db.update(shops).set({ logoUrl: null, updatedAt: new Date() }).where(eq(shops.id, profile.shopId));
   revalidatePath("/settings");
   return {};
+}
+
+const labelSchema = z.object({
+  widthMm: z.coerce
+    .number()
+    .min(LABEL_LIMITS.minWidth, `Width must be ${LABEL_LIMITS.minWidth} to ${LABEL_LIMITS.maxWidth} mm`)
+    .max(LABEL_LIMITS.maxWidth, `Width must be ${LABEL_LIMITS.minWidth} to ${LABEL_LIMITS.maxWidth} mm`),
+  heightMm: z.coerce
+    .number()
+    .min(LABEL_LIMITS.minHeight, `Height must be ${LABEL_LIMITS.minHeight} to ${LABEL_LIMITS.maxHeight} mm`)
+    .max(LABEL_LIMITS.maxHeight, `Height must be ${LABEL_LIMITS.minHeight} to ${LABEL_LIMITS.maxHeight} mm`),
+  shortName: z.string().trim().max(LABEL_LIMITS.maxName, `Short name: max ${LABEL_LIMITS.maxName} characters`),
+});
+
+export async function saveLabelSettings(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
+  const { profile, shop } = await getSession();
+  if (!profile || !shop) return { error: "Your account is not linked to a shop." };
+  if (profile.role !== "owner") return { error: "Only the owner can change settings." };
+
+  const parsed = labelSchema.safeParse({
+    widthMm: formData.get("widthMm") ?? "",
+    heightMm: formData.get("heightMm") ?? "",
+    shortName: formData.get("shortName") ?? "",
+  });
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+  await db
+    .update(shops)
+    .set({ settings: { ...(shop.settings as object), label: parsed.data }, updatedAt: new Date() })
+    .where(eq(shops.id, profile.shopId));
+
+  revalidatePath("/settings");
+  return { saved: true };
 }

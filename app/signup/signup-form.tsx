@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { keepValuesOnSubmit } from "@/lib/form";
 
 export function SignupForm() {
   const [state, action, pending] = useActionState(signup, undefined);
@@ -34,7 +35,7 @@ export function SignupForm() {
         <CardDescription>You will be the owner of this shop.</CardDescription>
       </CardHeader>
       <CardContent>
-        <form action={action} className="flex flex-col gap-4">
+        <form action={action} onSubmit={keepValuesOnSubmit(action)} className="flex flex-col gap-4">
           <div className="grid gap-2">
             <Label htmlFor="shopName">Shop name</Label>
             <Input id="shopName" name="shopName" required />

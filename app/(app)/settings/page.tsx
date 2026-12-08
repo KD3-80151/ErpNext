@@ -1,5 +1,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getSession } from "@/lib/auth";
+import { getLabelSettings } from "@/lib/label";
+import { LabelForm } from "./label-form";
 import { LogoUploader } from "./logo-uploader";
 import { SettingsForm } from "./settings-form";
 
@@ -54,6 +56,20 @@ export default async function SettingsPage() {
               invoicePrefix: shop.invoicePrefix,
               gstPercent: shop.gstPercent,
             }}
+          />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Tag labels</CardTitle>
+          <CardDescription>Match the size of the labels in your printer. Default is 50 × 25 mm.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <LabelForm
+            key={shop.updatedAt.toISOString()}
+            readOnly={!isOwner}
+            label={getLabelSettings(shop.settings, shop.name)}
           />
         </CardContent>
       </Card>

@@ -6,6 +6,7 @@ import { saveSettings } from "./actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { keepValuesOnSubmit } from "@/lib/form";
 import { Textarea } from "@/components/ui/textarea";
 import { INDIA_STATES } from "@/lib/india-states";
 
@@ -30,7 +31,7 @@ export function SettingsForm({ shop, readOnly }: Props) {
   }, [state]);
 
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form action={action} onSubmit={keepValuesOnSubmit(action)} className="flex flex-col gap-4">
       <fieldset disabled={readOnly} className="flex flex-col gap-4">
         <div className="grid gap-1.5">
           <Label htmlFor="name">Shop name</Label>
