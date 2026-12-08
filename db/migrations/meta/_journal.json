@@ -78,6 +78,13 @@
       "when": 1796755779655,
       "tag": "0010_custom_purity",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796761011066,
+      "tag": "0011_photo_studio",
+      "breakpoints": true
     }
   ]
 }

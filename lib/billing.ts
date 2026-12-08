@@ -4,7 +4,7 @@ import { db } from "@/db";
 import { categories, invoiceLines, invoices, itemImages, items, oldGoldEntries, payments } from "@/db/schema";
 import type { BillItemOption } from "@/app/(app)/billing/types";
 import { paiseToRupeesInput } from "@/lib/money";
-import { isUuid } from "@/lib/stock";
+import { isUuid, mainPhoto } from "@/lib/stock";
 
 export const BILLS_PAGE_SIZE = 50;
 
@@ -84,7 +84,7 @@ export async function getBill(shopId: string, id: string) {
 const itemSelect = {
   item: items,
   category: categories.name,
-  photo: itemImages.originalUrl,
+  photo: mainPhoto,
 };
 
 type ItemRow = { item: typeof items.$inferSelect; category: string; photo: string | null };
@@ -110,7 +110,7 @@ export function toBillItemOption({ item, category, photo }: ItemRow): BillItemOp
 }
 
 /** Items that can go on a bill (anything not sold), matching a tag no, name, HUID or category. */
-export async function searchBillableItems(shopId: string, query: string, limit = 8) {
+export async function searchBillableItems(shopId: string, query: string, limit = 8, includeSold = false) {
   const q = query.trim();
   if (!q) return [];
   const like = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
@@ -122,7 +122,7 @@ export async function searchBillableItems(shopId: string, query: string, limit =
     .where(
       and(
         eq(items.shopId, shopId),
-        sql`${items.status} <> 'sold'`,
+        includeSold ? undefined : sql`${items.status} <> 'sold'`,
         or(ilike(items.tagNo, like), ilike(items.name, like), ilike(items.huid, like), ilike(categories.name, like)),
       ),
     )

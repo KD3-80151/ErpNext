@@ -6,6 +6,9 @@ import { gramsToMg, mgToGrams } from "@/lib/weight";
 
 export const PAGE_SIZE = 50;
 
+/** The photo to show for an item: the edited one (Photos page) if there is one, else the original. */
+export const mainPhoto = sql<string | null>`coalesce(${itemImages.processedUrl}, ${itemImages.originalUrl})`;
+
 export type StockFilters = {
   q?: string;
   status?: string;
@@ -52,7 +55,7 @@ export async function listItems(shopId: string, filters: StockFilters, page: num
 
   const [rows, [{ total }]] = await Promise.all([
     db
-      .select({ item: items, category: categories.name, photo: itemImages.originalUrl })
+      .select({ item: items, category: categories.name, photo: mainPhoto })
       .from(items)
       .innerJoin(categories, eq(categories.id, items.categoryId))
       .leftJoin(itemImages, and(eq(itemImages.itemId, items.id), eq(itemImages.isPrimary, true)))
@@ -92,7 +95,7 @@ export async function listCategories(shopId: string) {
 export async function getItem(shopId: string, id: string) {
   if (!isUuid(id)) return null;
   const [row] = await db
-    .select({ item: items, photo: itemImages.originalUrl })
+    .select({ item: items, photo: mainPhoto })
     .from(items)
     .leftJoin(itemImages, and(eq(itemImages.itemId, items.id), eq(itemImages.isPrimary, true)))
     .where(and(eq(items.shopId, shopId), eq(items.id, id)))

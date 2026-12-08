@@ -23,7 +23,7 @@ git push
    | `NEXT_PUBLIC_SUPABASE_URL` | `https://pwfewzltetyfqotafked.supabase.co` |
    | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | the anon key |
    | `SUPABASE_SERVICE_ROLE_KEY` | the service role key |
-   | `DATABASE_URL` | the **Session pooler** address (port **5432**) with your password |
+   | `DATABASE_URL` | the **Transaction pooler** address (port **6543**) with your password |
 
 5. Click **Deploy** and wait about 2 minutes. You get an address like `https://erp-next-xyz.vercel.app`.
 

@@ -97,8 +97,8 @@ export function ItemForm({ shopId, isOwner, itemId, initial, photoUrl, categorie
           return;
         }
 
-        const old = res.oldPhotoUrl?.split(`/${PHOTO_BUCKET}/`)[1];
-        if (old) await supabase.storage.from(PHOTO_BUCKET).remove([old]);
+        const old = res.oldPhotoUrls.map((u) => u.split(`/${PHOTO_BUCKET}/`)[1]).filter(Boolean);
+        if (old.length) await supabase.storage.from(PHOTO_BUCKET).remove(old);
 
         toast.success(itemId ? `${res.tagNo} saved` : `Added ${res.tagNo}`);
         router.push("/stock");

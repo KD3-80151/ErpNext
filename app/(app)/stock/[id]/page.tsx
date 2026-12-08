@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Printer } from "lucide-react";
+import { Camera, Printer } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { getSession } from "@/lib/auth";
 import { paiseToRupeesInput } from "@/lib/money";
@@ -26,9 +26,14 @@ export default async function EditItemPage({ params }: { params: Promise<{ id: s
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Item {item.tagNo}</h1>
-        <Link href={`/print/labels?id=${item.id}`} className={buttonVariants({ variant: "outline", size: "lg" })}>
-          <Printer /> Print label
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href={`/photos?item=${item.id}`} className={buttonVariants({ variant: "outline", size: "lg" })}>
+            <Camera /> Photo studio
+          </Link>
+          <Link href={`/print/labels?id=${item.id}`} className={buttonVariants({ variant: "outline", size: "lg" })}>
+            <Printer /> Print label
+          </Link>
+        </div>
       </div>
       <ItemForm
         key={item.updatedAt.toISOString()}

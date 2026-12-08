@@ -12,7 +12,7 @@ import { getCustomPurities, isValidPurity, STANDARD_PURITIES } from "@/lib/purit
 import { PHOTO_BUCKET } from "@/lib/stock-config";
 import { gramsToMg, mgToGrams } from "@/lib/weight";
 
-export type SaveItemResult = { error: string } | { id: string; tagNo: string; oldPhotoUrl: string | null };
+export type SaveItemResult = { error: string } | { id: string; tagNo: string; oldPhotoUrls: string[] };
 
 // Amount columns are 32-bit integers of paise: max about ₹2.1 crore per amount.
 const MAX_INT = 2_147_483_647;
@@ -161,17 +161,17 @@ export async function saveItem(itemId: string | null, formData: FormData): Promi
       id = row.id;
     }
 
-    let oldPhotoUrl: string | null = null;
+    let oldPhotoUrls: string[] = [];
     if (photoUrl) {
       const removed = await tx
         .delete(itemImages)
         .where(and(eq(itemImages.itemId, id), eq(itemImages.shopId, shopId)))
-        .returning({ url: itemImages.originalUrl });
-      oldPhotoUrl = removed[0]?.url ?? null;
+        .returning({ original: itemImages.originalUrl, processed: itemImages.processedUrl });
+      oldPhotoUrls = removed.flatMap((r) => [r.original, r.processed]).filter((u): u is string => Boolean(u));
       await tx.insert(itemImages).values({ shopId, itemId: id, originalUrl: photoUrl });
     }
 
-    return { id, tagNo, oldPhotoUrl };
+    return { id, tagNo, oldPhotoUrls };
   });
 
   if (!result) return { error: "Item not found." };

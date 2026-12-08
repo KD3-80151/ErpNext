@@ -1,0 +1,7 @@
+# Never upload local secrets or laptop-only files to Vercel.
+.env*
+!.env.example
+certificates
+.next
+node_modules
+.sf

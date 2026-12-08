@@ -315,7 +315,7 @@ export async function saveBill(raw: BillPayload): Promise<{ error: string } | { 
     const result = await db.transaction(async (tx) => {
       if (p.estimateId) {
         // Lock the estimate so it cannot be converted twice at the same moment.
-        const [est] = await tx.execute<{ id: string }>(
+        const { rows: [est] } = await tx.execute<{ id: string }>(
           sql`select id from invoices where id = ${p.estimateId} and shop_id = ${shopId} and type = 'estimate' and status = 'final' for update`,
         );
         if (!est || isEstimate) fail("That estimate cannot be converted.");
@@ -472,7 +472,7 @@ export async function cancelBill(id: string, reason: string): Promise<{ error: s
 
   try {
     await db.transaction(async (tx) => {
-      const [bill] = await tx.execute<{ type: string; status: string; invoice_no: string }>(
+      const { rows: [bill] } = await tx.execute<{ type: string; status: string; invoice_no: string }>(
         sql`select type, status, invoice_no from invoices where id = ${id} and shop_id = ${shopId} for update`,
       );
       if (!bill) fail("Bill not found.");
@@ -547,7 +547,7 @@ export async function recordPayment(input: {
     const amountPaise = money(p.amount, "the amount", true);
     if (amountPaise <= 0) fail("Enter the amount received.");
     await db.transaction(async (tx) => {
-      const [bill] = await tx.execute<{ type: string; status: string; balance_paise: string; invoice_no: string }>(
+      const { rows: [bill] } = await tx.execute<{ type: string; status: string; balance_paise: string; invoice_no: string }>(
         sql`select type, status, balance_paise, invoice_no from invoices where id = ${p.invoiceId} and shop_id = ${shopId} for update`,
       );
       if (!bill) fail("Bill not found.");

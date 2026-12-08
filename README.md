@@ -3,7 +3,9 @@
 Billing, stock, girvi and catalogue app for a jewellery shop.
 Next.js 15 (App Router) · TypeScript · Tailwind CSS · shadcn/ui · Supabase (Auth + Postgres) · Drizzle ORM.
 
-> Status: **Phase 1 done (Steps 1–9)**: login, settings and rates (gold per gram, silver per kg, own purities like 60%), stock, labels and scanning, customers, bill maths, billing, invoice PDF / 80 mm receipt / WhatsApp, dashboard with live market rate, reports with Excel export, installable app. To put it online, follow `docs/DEPLOY.md`.
+> Live: https://erpnext-ecru.vercel.app (Vercel project `erpnext`; every `git push` deploys).
+>
+> Status: **Phase 1 done (Steps 1–9) + Step 10 (photo studio: background removal, adjust, logo watermark, export sizes)**: login, settings and rates (gold per gram, silver per kg, own purities like 60%), stock, labels and scanning, customers, bill maths, billing, invoice PDF / 80 mm receipt / WhatsApp, dashboard with live market rate, reports with Excel export, installable app. To put it online, follow `docs/DEPLOY.md`.
 
 ## Setup
 
@@ -26,7 +28,7 @@ cp .env.example .env.local
 | `NEXT_PUBLIC_SUPABASE_URL` | Project Settings → API → Project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Project Settings → API → `anon` `public` key |
 | `SUPABASE_SERVICE_ROLE_KEY` | Project Settings → API → `service_role` key (secret, not used yet) |
-| `DATABASE_URL` | **Connect** button (top of dashboard) → *Session pooler* URI (port **5432**). Put your DB password in place of `[YOUR-PASSWORD]`. Not the Transaction pooler (6543): it hangs when many queries run at once. |
+| `DATABASE_URL` | **Connect** button (top of dashboard) → *Transaction pooler* URI (port **6543**). Put your DB password in place of `[YOUR-PASSWORD]`. Not the Session pooler (5432): it allows only 15 clients, which Vercel runs out of. |
 
 `.env.local` is git-ignored. Never commit it.
 

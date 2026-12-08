@@ -24,3 +24,16 @@ Noted on 08-12-2026. Status: not started.
 - Put the sending service behind an interface in `/lib/services`.
 
 **To decide before building:** option A or B, preferred time (India time), message wording.
+
+## 2. Known issue: rates page sometimes stays on "Saving…"
+
+Noted on 09-12-2026. Status: open.
+
+The rates are saved correctly (checked in the database every time), but in about 1 in 5 saves the
+button keeps showing "Saving…". Refreshing the page shows the saved rates. Look at the rate form's
+`key` changing after the save (the form is re-created while its save is still finishing).
+
+## 3. Photo studio: crop to the piece automatically
+
+Step 11 adds auto centre / scale / padding. Until then, after removing the background the piece is
+placed using the whole photo's size, so small pieces look small: use Zoom.
