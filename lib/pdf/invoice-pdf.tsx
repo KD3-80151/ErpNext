@@ -1,6 +1,5 @@
 import "server-only";
-import path from "node:path";
-import { Document, Font, Image, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
+import { Document, Image, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
 import type { InvoiceLine, Shop } from "@/db/schema";
 import type { getBill } from "@/lib/billing";
 import { BILL_TYPE_LABEL, metalLabel, paymentModeLabel } from "@/lib/billing-config";
@@ -10,16 +9,8 @@ import { getInvoiceTerms } from "@/lib/invoice-terms";
 import { formatINR, paiseToRupeesInput } from "@/lib/money";
 import { rateUnitLabel } from "@/lib/purity";
 
-// Noto Sans (open font licence) has the ₹ sign, which the PDF built-in fonts do not.
-const fontDir = path.join(process.cwd(), "lib/pdf/fonts");
-Font.register({
-  family: "Noto",
-  fonts: [
-    { src: path.join(fontDir, "NotoSans-Regular.ttf") },
-    { src: path.join(fontDir, "NotoSans-Bold.ttf"), fontWeight: "bold" },
-  ],
-});
-Font.registerHyphenationCallback((word) => [word]);
+import { pdfImage } from "./fonts";
+import "./fonts";
 
 export type PdfSize = "a4" | "thermal";
 type BillData = NonNullable<Awaited<ReturnType<typeof getBill>>>;
@@ -36,18 +27,7 @@ function makingText(l: InvoiceLine) {
   return "Fixed";
 }
 
-/** Logos are stored as WebP; the PDF library needs PNG or JPEG. */
-async function loadLogo(url: string | null): Promise<Buffer | null> {
-  if (!url) return null;
-  try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(4000) });
-    if (!res.ok) return null;
-    const sharp = (await import("sharp")).default;
-    return await sharp(Buffer.from(await res.arrayBuffer())).resize(240, 240, { fit: "inside" }).png().toBuffer();
-  } catch {
-    return null;
-  }
-}
+const loadLogo = (url: string | null) => pdfImage(url, 240);
 
 function totalsRows(bill: BillData["bill"]) {
   const isEstimate = bill.type === "estimate";

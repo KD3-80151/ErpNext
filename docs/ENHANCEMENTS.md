@@ -35,5 +35,4 @@ button keeps showing "Saving…". Refreshing the page shows the saved rates. Loo
 
 ## 3. Photo studio: crop to the piece automatically
 
-Step 11 adds auto centre / scale / padding. Until then, after removing the background the piece is
-placed using the whole photo's size, so small pieces look small: use Zoom.
+Done in Step 11 (09-12-2026): after background removal the piece is trimmed, centred and sized with even padding.

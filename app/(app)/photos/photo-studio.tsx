@@ -21,140 +21,30 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { metalLabel } from "@/lib/billing-config";
-import { adjustPixels, EXPORT_SIZES, NO_ADJUSTMENTS, placeSubject, type Adjustments, type ExportSizeId } from "@/lib/photo/adjust";
+import { EXPORT_SIZES, NO_ADJUSTMENTS, type Adjustments, type ExportSizeId } from "@/lib/photo/adjust";
+import {
+  buildSubject,
+  canvasOf,
+  compose,
+  DEFAULT_LOOK,
+  exportForStorage,
+  openPhoto,
+  removeBackgroundMask,
+  scaled,
+  toBlob,
+  uploadPair,
+  type Look,
+} from "@/lib/photo/render";
 import { PHOTO_BUCKET } from "@/lib/stock-config";
 import { createClient } from "@/lib/supabase/client";
-import { cn } from "@/lib/utils";
 import { saveStudioPhoto, searchItemsForPhotos } from "./actions";
+import { BackgroundPicker, LogoTextControls, SizePicker, Slider } from "./look-controls";
 
 const MAX_SIDE = 2000; // working resolution for export
 const PREVIEW_SIDE = 900; // faster working copy while editing
 
 type Source = { full: HTMLCanvasElement; preview: HTMLCanvasElement; file: File };
 type Masks = { full: HTMLCanvasElement; preview: HTMLCanvasElement };
-
-function canvasOf(w: number, h: number) {
-  const c = document.createElement("canvas");
-  c.width = Math.max(1, Math.round(w));
-  c.height = Math.max(1, Math.round(h));
-  return c;
-}
-
-function scaled(src: CanvasImageSource & { width: number; height: number }, maxSide: number) {
-  const k = Math.min(1, maxSide / Math.max(src.width, src.height));
-  const c = canvasOf(src.width * k, src.height * k);
-  const ctx = c.getContext("2d")!;
-  ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(src, 0, 0, c.width, c.height);
-  return c;
-}
-
-function rotated(src: HTMLCanvasElement, quarterTurns: number) {
-  const q = ((quarterTurns % 4) + 4) % 4;
-  if (q === 0) return src;
-  const c = q % 2 ? canvasOf(src.height, src.width) : canvasOf(src.width, src.height);
-  const ctx = c.getContext("2d")!;
-  ctx.translate(c.width / 2, c.height / 2);
-  ctx.rotate((q * Math.PI) / 2);
-  ctx.drawImage(src, -src.width / 2, -src.height / 2);
-  return c;
-}
-
-/** The jewellery itself: rotated, adjusted and (if removed) cut out of its background. */
-function buildSubject(src: HTMLCanvasElement, mask: HTMLCanvasElement | null, turns: number, adj: Adjustments) {
-  const r = rotated(src, turns);
-  const out = canvasOf(r.width, r.height);
-  const ctx = out.getContext("2d")!;
-  if (adj.brightness || adj.contrast || adj.sharpen) {
-    const img = r.getContext("2d")!.getImageData(0, 0, r.width, r.height);
-    ctx.putImageData(new ImageData(adjustPixels(img.data, r.width, r.height, adj), r.width, r.height), 0, 0);
-  } else {
-    ctx.drawImage(r, 0, 0);
-  }
-  if (mask) {
-    ctx.globalCompositeOperation = "destination-in";
-    ctx.drawImage(rotated(mask, turns), 0, 0, out.width, out.height);
-    ctx.globalCompositeOperation = "source-over";
-  }
-  return out;
-}
-
-type Look = {
-  zoom: number;
-  offsetX: number;
-  offsetY: number;
-  watermark: boolean;
-  watermarkOpacity: number;
-  text: boolean;
-  textValue: string;
-};
-
-/** Draws the final picture: white background, photo, soft shadow, logo watermark and optional text. */
-function compose(
-  target: HTMLCanvasElement,
-  subject: HTMLCanvasElement,
-  cutOut: boolean,
-  look: Look,
-  logo: ImageBitmap | null,
-) {
-  const W = target.width;
-  const H = target.height;
-  const ctx = target.getContext("2d")!;
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, W, H);
-  const p = placeSubject({ w: W, h: H }, { w: subject.width, h: subject.height }, { ...look, fill: !cutOut });
-  ctx.imageSmoothingQuality = "high";
-  if (cutOut) {
-    ctx.save();
-    ctx.shadowColor = "rgba(0,0,0,0.18)";
-    ctx.shadowBlur = W * 0.025;
-    ctx.shadowOffsetY = W * 0.012;
-    ctx.drawImage(subject, p.x, p.y, p.w, p.h);
-    ctx.restore();
-  } else {
-    ctx.drawImage(subject, p.x, p.y, p.w, p.h);
-  }
-
-  if (look.watermark && logo) {
-    const lw = W * 0.16;
-    const lh = (logo.height / logo.width) * lw;
-    ctx.save();
-    ctx.globalAlpha = look.watermarkOpacity;
-    ctx.drawImage(logo, W - lw - W * 0.035, H - lh - W * 0.035, lw, lh);
-    ctx.restore();
-  }
-
-  const text = look.text ? look.textValue.trim() : "";
-  if (text) {
-    const size = Math.round(W * 0.032);
-    ctx.font = `600 ${size}px ui-sans-serif, system-ui, sans-serif`;
-    const tw = ctx.measureText(text).width;
-    const pad = size * 0.55;
-    const x = W * 0.035;
-    const y = H - W * 0.035 - size - pad * 2;
-    ctx.fillStyle = "rgba(255,255,255,0.85)";
-    ctx.beginPath();
-    ctx.roundRect(x, y, tw + pad * 2, size + pad * 2, size * 0.5);
-    ctx.fill();
-    ctx.fillStyle = "#2a1f19";
-    ctx.textBaseline = "middle";
-    ctx.fillText(text, x + pad, y + pad + size / 2);
-  }
-}
-
-async function toBlob(canvas: HTMLCanvasElement, type: string, quality: number) {
-  return new Promise<Blob | null>((res) => canvas.toBlob(res, type, quality));
-}
-
-/** WebP for storage (JPEG on browsers that cannot write WebP), kept under the 3 MB limit. */
-async function exportForStorage(canvas: HTMLCanvasElement) {
-  for (const q of [0.9, 0.82, 0.72, 0.6]) {
-    const webp = await toBlob(canvas, "image/webp", q);
-    const blob = webp && webp.type === "image/webp" ? webp : await toBlob(canvas, "image/jpeg", q);
-    if (blob && blob.size < 2.9 * 1024 * 1024) return blob;
-  }
-  throw new Error("The photo is too large to save. Try a smaller size.");
-}
 
 export function PhotoStudio({
   shopId,
@@ -172,15 +62,7 @@ export function PhotoStudio({
   const [turns, setTurns] = useState(0);
   const [adj, setAdj] = useState<Adjustments>(NO_ADJUSTMENTS);
   const [size, setSize] = useState<ExportSizeId>("1080x1080");
-  const [look, setLook] = useState<Look>({
-    zoom: 1,
-    offsetX: 0,
-    offsetY: 0,
-    watermark: Boolean(logoUrl),
-    watermarkOpacity: 0.3,
-    text: false,
-    textValue: "",
-  });
+  const [look, setLook] = useState<Look>({ ...DEFAULT_LOOK, watermark: Boolean(logoUrl) });
   const [logo, setLogo] = useState<ImageBitmap | null>(null);
   const [removal, setRemoval] = useState<{ busy: boolean; message: string; percent: number | null }>({
     busy: false,
@@ -238,16 +120,14 @@ export function PhotoStudio({
     if (!file) return;
     setError(null);
     try {
-      const bmp = await createImageBitmap(file);
-      const full = scaled(bmp, MAX_SIDE);
+      const full = await openPhoto(file, MAX_SIDE);
       setSource({ full, preview: scaled(full, PREVIEW_SIDE), file });
-      bmp.close();
       setMasks(null);
       setTurns(0);
       setAdj(NO_ADJUSTMENTS);
       setLook((l) => ({ ...l, zoom: 1, offsetX: 0, offsetY: 0 }));
-    } catch {
-      setError("This photo format cannot be opened here. Use a JPG or PNG (on iPhone: Settings → Camera → Formats → Most Compatible).");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not open the photo.");
     }
   }
 
@@ -256,32 +136,7 @@ export function PhotoStudio({
     setError(null);
     setRemoval({ busy: true, message: "Starting…", percent: null });
     try {
-      // Loaded only when needed: the AI library is large.
-      const { removeBackground } = await import("@imgly/background-removal");
-      const input = await toBlob(source.full, "image/png", 1);
-      if (!input) throw new Error("png");
-      const fetched: Record<string, [number, number]> = {};
-      const result = await removeBackground(input, {
-        model: "isnet_fp16",
-        output: { format: "image/png", quality: 1 },
-        progress: (key, current, total) => {
-          if (key.startsWith("fetch")) {
-            fetched[key] = [current, total];
-            const [c, t] = Object.values(fetched).reduce((a, [x, y]) => [a[0] + x, a[1] + y], [0, 0]);
-            setRemoval({
-              busy: true,
-              message: "Downloading the AI model (first time only, then saved on this device)",
-              percent: t ? Math.round((c / t) * 100) : null,
-            });
-          } else {
-            setRemoval({ busy: true, message: "Removing background…", percent: null });
-          }
-        },
-      });
-      const bmp = await createImageBitmap(result);
-      const full = canvasOf(source.full.width, source.full.height);
-      full.getContext("2d")!.drawImage(bmp, 0, 0, full.width, full.height);
-      bmp.close();
+      const full = await removeBackgroundMask(source.full, (message, percent) => setRemoval({ busy: true, message, percent }));
       setMasks({ full, preview: scaled(full, PREVIEW_SIDE) });
       setLook((l) => ({ ...l, zoom: 1, offsetX: 0, offsetY: 0 }));
       setRemoval({ busy: false, message: "", percent: null });
@@ -322,26 +177,15 @@ export function PhotoStudio({
       try {
         const supabase = createClient();
         const bucket = supabase.storage.from(PHOTO_BUCKET);
-        const id = crypto.randomUUID();
         // Original: the untouched photo, shrunk to the working size.
-        const original = await exportForStorage(source.full);
-        const processed = await exportForStorage(renderFinal());
-        const ext = (b: Blob) => (b.type === "image/webp" ? "webp" : "jpg");
-        const paths = [`${shopId}/originals/${id}.${ext(original)}`, `${shopId}/studio/${id}.${ext(processed)}`];
-        for (const [path, blob] of [
-          [paths[0], original],
-          [paths[1], processed],
-        ] as const) {
-          const { error: upErr } = await bucket.upload(path, blob, { contentType: blob.type, cacheControl: "31536000" });
-          if (upErr) throw new Error(`Upload failed: ${upErr.message}`);
-        }
+        const paths = await uploadPair(bucket, shopId, await exportForStorage(source.full), await exportForStorage(renderFinal()));
         const res = await saveStudioPhoto({
           itemId: item.id,
           originalUrl: bucket.getPublicUrl(paths[0]).data.publicUrl,
           processedUrl: bucket.getPublicUrl(paths[1]).data.publicUrl,
         });
         if ("error" in res) {
-          await bucket.remove(paths);
+          await bucket.remove([...paths]);
           setError(res.error);
           return;
         }
@@ -372,21 +216,7 @@ export function PhotoStudio({
   }, []);
 
   const slider = (label: string, value: number, min: number, max: number, onChange: (v: number) => void, step = 1) => (
-    <label className="grid gap-1">
-      <span className="flex justify-between text-xs font-medium text-muted-foreground">
-        {label} <span className="num">{value}</span>
-      </span>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className="h-6 w-full accent-[var(--primary)]"
-        aria-label={label}
-      />
-    </label>
+    <Slider label={label} value={value} min={min} max={max} step={step} onChange={onChange} />
   );
 
   return (
@@ -473,6 +303,7 @@ export function PhotoStudio({
               </Button>
             )}
             <p className="text-xs text-muted-foreground">Runs on this device. The first time it downloads the AI model (about 80 MB).</p>
+            {masks && <BackgroundPicker look={look} setLook={setLook} />}
           </CardContent>
         </Card>
 
@@ -499,66 +330,8 @@ export function PhotoStudio({
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Logo and text</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3 text-sm">
-            <label className={cn("flex items-center gap-2", !logoUrl && "opacity-50")}>
-              <input
-                type="checkbox"
-                className="size-5 accent-[var(--primary)]"
-                checked={look.watermark}
-                disabled={!logoUrl}
-                onChange={(e) => setLook((l) => ({ ...l, watermark: e.target.checked }))}
-              />
-              Shop logo (bottom right){!logoUrl && " · add a logo in Settings"}
-            </label>
-            {look.watermark &&
-              slider("Logo strength %", Math.round(look.watermarkOpacity * 100), 10, 100, (v) => setLook((l) => ({ ...l, watermarkOpacity: v / 100 })))}
-            <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                className="size-5 accent-[var(--primary)]"
-                checked={look.text}
-                onChange={(e) => setLook((l) => ({ ...l, text: e.target.checked }))}
-              />
-              Text on photo
-            </label>
-            {look.text && (
-              <Input
-                value={look.textValue}
-                maxLength={60}
-                onChange={(e) => setLook((l) => ({ ...l, textValue: e.target.value }))}
-                placeholder="e.g. 22K BIS Hallmark · 5.25 g"
-                aria-label="Text on photo"
-              />
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Size</CardTitle>
-          </CardHeader>
-          <CardContent className="grid gap-2">
-            {EXPORT_SIZES.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => setSize(s.id)}
-                className={cn(
-                  "flex items-center justify-between rounded-xl border px-3 py-2 text-left text-sm",
-                  size === s.id ? "border-primary bg-primary/5 font-semibold" : "bg-card",
-                )}
-                aria-pressed={size === s.id}
-              >
-                <span>{s.label}</span>
-                <span className="text-xs font-normal text-muted-foreground">{s.hint}</span>
-              </button>
-            ))}
-          </CardContent>
-        </Card>
+        <LogoTextControls look={look} setLook={setLook} hasLogo={Boolean(logoUrl)} />
+        <SizePicker size={size} setSize={setSize} />
 
         <div className="flex flex-col gap-2">
           <Button size="lg" className="h-12" onClick={save} disabled={!source || !item || saving || removal.busy}>
@@ -573,7 +346,7 @@ export function PhotoStudio({
   );
 }
 
-function ItemPicker({ item, onChange }: { item: BillItemOption | null; onChange: (i: BillItemOption | null) => void }) {
+export function ItemPicker({ item, onChange }: { item: BillItemOption | null; onChange: (i: BillItemOption | null) => void }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<BillItemOption[]>([]);
 

@@ -1,7 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/signup", "/auth"];
+// /c/... is the public catalogue page (shared with customers, no login).
+const PUBLIC_PATHS = ["/login", "/signup", "/auth", "/c"];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });

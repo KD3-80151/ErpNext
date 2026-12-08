@@ -5,7 +5,7 @@ Next.js 15 (App Router) · TypeScript · Tailwind CSS · shadcn/ui · Supabase (
 
 > Live: https://erpnext-ecru.vercel.app (Vercel project `erpnext`; every `git push` deploys).
 >
-> Status: **Phase 1 done (Steps 1–9) + Step 10 (photo studio: background removal, adjust, logo watermark, export sizes)**: login, settings and rates (gold per gram, silver per kg, own purities like 60%), stock, labels and scanning, customers, bill maths, billing, invoice PDF / 80 mm receipt / WhatsApp, dashboard with live market rate, reports with Excel export, installable app. To put it online, follow `docs/DEPLOY.md`.
+> Status: **Phase 1 done (Steps 1–9) + Steps 10–12 (photo studio with background removal, 6 backdrops, auto centring and batch mode; shareable catalogues with public link, prices, WhatsApp enquiry and PDF)**: login, settings and rates (gold per gram, silver per kg, own purities like 60%), stock, labels and scanning, customers, bill maths, billing, invoice PDF / 80 mm receipt / WhatsApp, dashboard with live market rate, reports with Excel export, installable app. To put it online, follow `docs/DEPLOY.md`.
 
 ## Setup
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adjustPixels, NO_ADJUSTMENTS, placeSubject } from "./adjust";
+import { adjustPixels, alphaBounds, NO_ADJUSTMENTS, placeSubject } from "./adjust";
 
 const px = (...rgba: number[]) => new Uint8ClampedArray(rgba);
 
@@ -31,7 +31,28 @@ describe("photo adjustments", () => {
   it("fits or fills the photo in the frame", () => {
     expect(placeSubject({ w: 1000, h: 1000 }, { w: 2000, h: 1000 }, { zoom: 1, offsetX: 0, offsetY: 0, fill: true })).toEqual({ x: -500, y: 0, w: 2000, h: 1000 });
     const fit = placeSubject({ w: 1000, h: 1000 }, { w: 2000, h: 1000 }, { zoom: 1, offsetX: 0, offsetY: 0, fill: false });
-    expect(Math.round(fit.w)).toBe(860); // 86% of the frame, leaving a margin
+    expect(Math.round(fit.w)).toBe(760); // 12% padding each side by default
+    expect(fit.x).toBe(120);
+    const tall = placeSubject({ w: 1080, h: 1350 }, { w: 100, h: 400 }, { zoom: 1, offsetX: 0, offsetY: 0, fill: false, padding: 0.1 });
+    expect(tall.h).toBeCloseTo(1080); // limited by height: 1350 × 0.8
+    expect(tall.y).toBeCloseTo(135);
     expect(placeSubject({ w: 1000, h: 1000 }, { w: 1000, h: 1000 }, { zoom: 1, offsetX: 0.1, offsetY: 0, fill: true }).x).toBe(100);
+  });
+});
+
+describe("finding the piece after background removal", () => {
+  const img = (w: number, h: number, visible: [number, number][]) => {
+    const d = new Uint8ClampedArray(w * h * 4);
+    for (const [x, y] of visible) d[(y * w + x) * 4 + 3] = 255;
+    return d;
+  };
+  it("returns the box around visible pixels", () => {
+    expect(alphaBounds(img(10, 8, [[2, 3], [6, 5], [4, 1]]), 10, 8)).toEqual({ x: 2, y: 1, w: 5, h: 5 });
+  });
+  it("ignores faint edge noise and empty images", () => {
+    const d = img(4, 4, [[1, 1]]);
+    d[(3 * 4 + 3) * 4 + 3] = 10; // almost transparent speck
+    expect(alphaBounds(d, 4, 4)).toEqual({ x: 1, y: 1, w: 1, h: 1 });
+    expect(alphaBounds(new Uint8ClampedArray(16), 2, 2)).toBeNull();
   });
 });

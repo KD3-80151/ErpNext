@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  BookImage,
   Gem,
   Camera,
   HandCoins,
@@ -22,6 +23,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/customers", label: "Customers", icon: Users },
   { href: "/girvi", label: "Girvi", icon: HandCoins },
   { href: "/photos", label: "Photos", icon: Camera },
+  { href: "/catalogues", label: "Catalogues", icon: BookImage },
   { href: "/reports", label: "Reports", icon: BarChart3 },
   { href: "/settings", label: "Settings", icon: Settings },
 ];

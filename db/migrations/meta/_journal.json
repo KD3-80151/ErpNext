@@ -85,6 +85,20 @@
       "when": 1796761011066,
       "tag": "0011_photo_studio",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796761812063,
+      "tag": "0012_catalogues",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796761812476,
+      "tag": "0013_catalogues_rls",
+      "breakpoints": true
     }
   ]
 }

@@ -47,17 +47,44 @@ export function adjustPixels(src: Uint8ClampedArray, width: number, height: numb
   return out;
 }
 
-/** Where to draw the photo inside the output frame (zoom 1 = fit, offsets are fractions of the frame). */
+/**
+ * Where to draw the photo inside the output frame. Offsets are fractions of the frame.
+ * fill: the photo covers the frame (background kept). Otherwise the piece is fitted inside,
+ * leaving `padding` (fraction of the frame, each side) around it, then zoomed.
+ */
 export function placeSubject(
   frame: { w: number; h: number },
   subject: { w: number; h: number },
-  opts: { zoom: number; offsetX: number; offsetY: number; fill: boolean },
+  opts: { zoom: number; offsetX: number; offsetY: number; fill: boolean; padding?: number },
 ) {
-  const fit = opts.fill ? Math.max(frame.w / subject.w, frame.h / subject.h) : Math.min(frame.w / subject.w, frame.h / subject.h) * 0.86;
+  const pad = Math.min(0.4, Math.max(0, opts.padding ?? 0.12));
+  const fit = opts.fill
+    ? Math.max(frame.w / subject.w, frame.h / subject.h)
+    : Math.min((frame.w * (1 - 2 * pad)) / subject.w, (frame.h * (1 - 2 * pad)) / subject.h);
   const scale = fit * opts.zoom;
   const w = subject.w * scale;
   const h = subject.h * scale;
   return { x: (frame.w - w) / 2 + opts.offsetX * frame.w, y: (frame.h - h) / 2 + opts.offsetY * frame.h, w, h };
+}
+
+/**
+ * Smallest box around the visible (non-transparent) pixels: the piece after background removal.
+ * Returns null when nothing is visible.
+ */
+export function alphaBounds(rgba: Uint8ClampedArray, width: number, height: number, threshold = 24) {
+  let minX = width, minY = height, maxX = -1, maxY = -1;
+  for (let y = 0; y < height; y++) {
+    const row = y * width * 4;
+    for (let x = 0; x < width; x++) {
+      if (rgba[row + x * 4 + 3] > threshold) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  return maxX < 0 ? null : { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
 }
 
 export const EXPORT_SIZES = [

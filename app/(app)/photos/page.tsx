@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getSession } from "@/lib/auth";
 import { getPhotoItem, recentStudioPhotos } from "@/lib/photos";
 import { isUuid } from "@/lib/stock";
-import { PhotoStudio } from "./photo-studio";
+import { StudioTabs } from "./studio-tabs";
 
 export const metadata = { title: "Photos" };
 
@@ -19,8 +19,8 @@ export default async function PhotosPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader title="Photo studio" description="Clean catalogue photos: remove the background, adjust, add your logo, save to the item." />
-      <PhotoStudio key={initialItem?.id ?? "none"} shopId={profile.shopId} logoUrl={shop.logoUrl} initialItem={initialItem} />
+      <PageHeader title="Photo studio" description="Clean catalogue photos: remove the background, pick a backdrop, add your logo, save to the item." />
+      <StudioTabs key={initialItem?.id ?? "none"} shopId={profile.shopId} logoUrl={shop.logoUrl} initialItem={initialItem} />
 
       <Card>
         <CardHeader>

@@ -345,6 +345,44 @@ export const auditLog = pgTable(
   (t) => [index("audit_log_shop_created_idx").on(t.shopId, t.createdAt)],
 );
 
+// ---------- Catalogues (Step 12): a public link showing chosen items that are still in stock.
+export const catalogues = pgTable(
+  "catalogues",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    shopId: uuid("shop_id")
+      .notNull()
+      .references(() => shops.id, { onDelete: "cascade" }),
+    // Long random text in the public link (/c/<slug>), so links cannot be guessed.
+    slug: text("slug").notNull().unique(),
+    title: text("title").notNull(),
+    note: text("note"),
+    showPrice: boolean("show_price").notNull().default(false),
+    // The link stops working after this date (IST). Empty = never expires.
+    expiresOn: date("expires_on", { mode: "string" }),
+    createdBy: uuid("created_by").references(() => authUsers.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("catalogues_shop_idx").on(t.shopId, t.createdAt)],
+);
+
+export const catalogueItems = pgTable(
+  "catalogue_items",
+  {
+    catalogueId: uuid("catalogue_id")
+      .notNull()
+      .references(() => catalogues.id, { onDelete: "cascade" }),
+    itemId: uuid("item_id")
+      .notNull()
+      .references(() => items.id, { onDelete: "cascade" }),
+    shopId: uuid("shop_id")
+      .notNull()
+      .references(() => shops.id, { onDelete: "cascade" }),
+    sort: integer("sort").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.catalogueId, t.itemId] })],
+);
+
 export type Shop = typeof shops.$inferSelect;
 export type Profile = typeof profiles.$inferSelect;
 export type MetalRate = typeof metalRates.$inferSelect;
