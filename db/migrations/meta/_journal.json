@@ -15,6 +15,34 @@
       "when": 1796390159818,
       "tag": "0001_rls_and_signup",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796704877040,
+      "tag": "0002_shop_settings_and_rates",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796704889484,
+      "tag": "0003_rates_rls_and_storage",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796706223818,
+      "tag": "0004_stock",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796706232013,
+      "tag": "0005_stock_rls_seed_storage",
+      "breakpoints": true
     }
   ]
 }
