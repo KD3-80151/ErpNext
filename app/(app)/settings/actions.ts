@@ -8,6 +8,7 @@ import { shops } from "@/db/schema";
 import { getSession } from "@/lib/auth";
 import { INDIA_STATES } from "@/lib/india-states";
 import { LABEL_LIMITS } from "@/lib/label";
+import { customPurityBp } from "@/lib/purity";
 
 export type SettingsState = { error?: string; saved?: boolean } | undefined;
 
@@ -140,6 +141,43 @@ export async function saveLabelSettings(_prev: SettingsState, formData: FormData
     .set({ settings: { ...(shop.settings as object), label: parsed.data }, updatedAt: new Date() })
     .where(eq(shops.id, profile.shopId));
 
+  revalidatePath("/settings");
+  return { saved: true };
+}
+
+/** The shop's own gold purities (e.g. 60%), stored as basis points in shops.settings. */
+export async function saveCustomPurities(list: string[]): Promise<{ error?: string }> {
+  const { profile, shop } = await getSession();
+  if (!profile || !shop) return { error: "Your account is not linked to a shop." };
+  if (profile.role !== "owner") return { error: "Only the owner can change settings." };
+  if (!Array.isArray(list) || list.length > 20) return { error: "Up to 20 purities." };
+
+  const bps: number[] = [];
+  for (const raw of list) {
+    const bp = customPurityBp(`${String(raw).trim().replace(/%$/, "")}%`);
+    if (bp === null) return { error: `"${raw}" is not a valid percent. Use a number between 1 and 99.99.` };
+    if (!bps.includes(bp)) bps.push(bp);
+  }
+
+  await db
+    .update(shops)
+    .set({ settings: { ...(shop.settings as object), customPurities: bps.sort((a, b) => b - a) }, updatedAt: new Date() })
+    .where(eq(shops.id, profile.shopId));
+  revalidatePath("/", "layout");
+  return {};
+}
+
+export async function saveInvoiceTerms(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
+  const { profile, shop } = await getSession();
+  if (!profile || !shop) return { error: "Your account is not linked to a shop." };
+  if (profile.role !== "owner") return { error: "Only the owner can change settings." };
+  const terms = String(formData.get("terms") ?? "").trim();
+  if (terms.length > 1000) return { error: "Terms are too long (max 1000 characters)." };
+
+  await db
+    .update(shops)
+    .set({ settings: { ...(shop.settings as object), invoiceTerms: terms }, updatedAt: new Date() })
+    .where(eq(shops.id, profile.shopId));
   revalidatePath("/settings");
   return { saved: true };
 }

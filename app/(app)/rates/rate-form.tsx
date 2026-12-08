@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { DERIVE_FACTORS, GOLD_FIELDS, SILVER_FIELDS, rateKey, type RateField } from "@/lib/rate-config";
+import { DERIVE_FACTORS, GOLD_FIELDS, SILVER_FIELDS, rateKey, unitText, type RateField } from "@/lib/rate-config";
 
 type Props = {
   /** Today's saved rates as rupee strings, keyed "gold:24K". */
@@ -57,7 +57,7 @@ export function RateForm({ initial, lastKnown }: Props) {
     return (
       <div key={key} className="grid gap-1.5">
         <Label htmlFor={key}>
-          {f.label} <span className="font-normal text-muted-foreground">₹ / gram</span>
+          {f.label} <span className="font-normal text-muted-foreground">₹ {unitText(f.metal)}</span>
           {derived && <span className="ml-1 text-xs font-normal text-amber-700">(auto, editable)</span>}
         </Label>
         <Input
@@ -65,7 +65,7 @@ export function RateForm({ initial, lastKnown }: Props) {
           name={key}
           inputMode="decimal"
           autoComplete="off"
-          className="h-10 text-base"
+          className="num h-11 text-base"
           placeholder={lastKnown[key] ? `Last: ${lastKnown[key]}` : "Not set"}
           value={values[key] ?? ""}
           onChange={(e) => (key === k24 ? onChange24(e.target.value) : setValue(key, e.target.value))}
@@ -88,7 +88,7 @@ export function RateForm({ initial, lastKnown }: Props) {
       </section>
 
       <section className="grid gap-4">
-        <h3 className="text-sm font-semibold">Silver</h3>
+        <h3 className="text-sm font-semibold">Silver (₹ per kg)</h3>
         <div className="grid gap-4 sm:grid-cols-2">{SILVER_FIELDS.map(field)}</div>
       </section>
 

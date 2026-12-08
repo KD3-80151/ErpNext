@@ -1,18 +1,19 @@
 import { getSession } from "@/lib/auth";
+import { getCustomPurities } from "@/lib/purity";
 import { listCategories } from "@/lib/stock";
 import { ItemForm } from "../item-form";
 
 export const metadata = { title: "Add item" };
 
 export default async function NewItemPage() {
-  const { profile } = await getSession();
-  if (!profile) return null;
+  const { profile, shop } = await getSession();
+  if (!profile || !shop) return null;
   const categories = await listCategories(profile.shopId);
 
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Add item</h1>
+        <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Add item</h1>
         <p className="text-sm text-muted-foreground">The tag number is given automatically when you save.</p>
       </div>
       <ItemForm
@@ -21,6 +22,7 @@ export default async function NewItemPage() {
         itemId={null}
         photoUrl={null}
         categories={categories}
+        customPurities={getCustomPurities(shop.settings)}
         initial={{
           name: "",
           categoryId: "",

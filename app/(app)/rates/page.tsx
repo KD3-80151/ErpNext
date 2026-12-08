@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/page-header";
 import { TodayRates } from "@/components/today-rates";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getSession } from "@/lib/auth";
@@ -34,7 +35,7 @@ export default async function RatesPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Rates</h1>
+      <PageHeader title="Rates" description="Enter today's rates every morning before billing." />
 
       <TodayRates date={today} rates={todayRates} isOwner={isOwner} showUpdateLink={false} />
 
@@ -43,7 +44,8 @@ export default async function RatesPage() {
           <CardHeader>
             <CardTitle>Set today&apos;s rates</CardTitle>
             <CardDescription>
-              Rate per gram in ₹. Saving again today replaces today&apos;s rates. Old days are never changed.
+              Gold per gram, silver per kg, in ₹. 14K and your own purities (Settings) are worked out from 24K.
+              Saving again today replaces today&apos;s rates. Old days are never changed.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -58,7 +60,7 @@ export default async function RatesPage() {
       <Card>
         <CardHeader>
           <CardTitle>Rate history</CardTitle>
-          <CardDescription>Last 30 days, ₹ per gram.</CardDescription>
+          <CardDescription>Last 30 days. Gold ₹ per gram, silver ₹ per kg.</CardDescription>
         </CardHeader>
         <CardContent>
           {history.length === 0 ? (
@@ -71,7 +73,7 @@ export default async function RatesPage() {
                     <th className="py-2 pr-3 font-medium">Date</th>
                     {ALL_RATE_FIELDS.map((f) => (
                       <th key={f.label} className="py-2 pr-3 text-right font-medium">
-                        {f.label}
+                        {f.label} <span className="font-normal">/{f.metal === "silver" ? "kg" : "g"}</span>
                       </th>
                     ))}
                   </tr>

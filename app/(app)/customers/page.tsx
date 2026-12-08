@@ -38,7 +38,7 @@ export default async function CustomersPage({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Customers</h1>
+        <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Customers</h1>
         <Link href="/customers/new" className={buttonVariants({ size: "lg" })}>
           <Plus /> Add customer
         </Link>
@@ -85,7 +85,7 @@ export default async function CustomersPage({
       </Card>
 
       <form key={q ?? ""} action="/customers" className="flex gap-2">
-        <Input name="q" defaultValue={q} placeholder="Search by mobile number or name" className="h-9 bg-background" />
+        <Input name="q" defaultValue={q} placeholder="Search by mobile number or name" className="h-10 bg-background" />
         <Button type="submit" size="lg">
           <Search /> Search
         </Button>

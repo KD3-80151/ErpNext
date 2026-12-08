@@ -31,7 +31,7 @@ export function CustomerForm({ customerId, initial }: { customerId: string | nul
     return (
       <div className="grid content-start gap-1.5">
         <Label htmlFor={key}>{label}</Label>
-        <Input id={key} name={key} className="h-9" defaultValue={initial[key]} autoComplete="off" {...props} />
+        <Input id={key} name={key} className="h-10" defaultValue={initial[key]} autoComplete="off" {...props} />
       </div>
     );
   }
@@ -57,7 +57,7 @@ export function CustomerForm({ customerId, initial }: { customerId: string | nul
               ))}
             </select>
           </div>
-          {input("pan", "PAN (optional)", { maxLength: 10, className: "h-9 uppercase" })}
+          {input("pan", "PAN (optional)", { maxLength: 10, className: "h-10 uppercase" })}
           {input("aadhaarLast4", "Aadhaar, last 4 digits only", { maxLength: 4, inputMode: "numeric" })}
           {input("dob", "Birthday", { type: "date" })}
           {input("anniversary", "Anniversary", { type: "date" })}

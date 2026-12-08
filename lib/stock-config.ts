@@ -1,8 +1,4 @@
-// Shared by the stock form (browser) and server code.
-export const PURITIES = {
-  gold: ["24K", "22K", "18K", "14K"],
-  silver: ["999", "925"],
-} as const;
+// Shared by the stock form (browser) and server code. Purities live in lib/purity.ts.
 
 export const METALS = [
   { value: "gold", label: "Gold" },
@@ -27,4 +23,4 @@ export const statusLabel = (v: string) => STATUSES.find((s) => s.value === v)?.l
 export const PHOTO_BUCKET = "item-photos";
 
 export const selectClass =
-  "h-9 w-full rounded-lg border border-input bg-background px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 md:text-sm";
+  "h-10 w-full rounded-xl border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 md:text-sm";

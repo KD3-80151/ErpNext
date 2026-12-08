@@ -3,135 +3,186 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOut, Menu } from "lucide-react";
+import { LogOut, Menu, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BOTTOM_NAV_HREFS, BrandIcon, NAV_ITEMS } from "@/lib/nav";
 import { logout } from "@/app/auth/actions";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
-type Props = { shopName: string; userName: string; role: "owner" | "staff" };
+type Props = { shopName: string; userName: string; role: "owner" | "staff"; logoUrl: string | null };
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(href + "/");
 }
 
-function LogoutButton({ className }: { className?: string }) {
+function ShopMark({ logoUrl, className }: { logoUrl: string | null; className?: string }) {
   return (
-    <form action={logout}>
-      <button
-        type="submit"
-        className={cn(
-          "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground",
-          className,
-        )}
-      >
-        <LogOut className="size-4" />
-        Log out
-      </button>
-    </form>
-  );
-}
-
-function NavList({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
-  return (
-    <nav className="flex flex-col gap-1">
-      {NAV_ITEMS.map(({ href, label, icon: Icon }) => (
-        <Link
-          key={href}
-          href={href}
-          onClick={onNavigate}
-          className={cn(
-            "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-            isActive(pathname, href)
-              ? "bg-primary text-primary-foreground"
-              : "text-muted-foreground hover:bg-muted hover:text-foreground",
-          )}
-        >
-          <Icon className="size-4" />
-          {label}
-        </Link>
-      ))}
-    </nav>
-  );
-}
-
-function ShopHeader({ shopName, userName, role }: Props) {
-  return (
-    <div className="flex items-center gap-3 px-3">
-      <BrandIcon className="size-6 shrink-0 text-amber-600" />
-      <div className="min-w-0">
-        <p className="truncate text-sm font-semibold">{shopName}</p>
-        <p className="truncate text-xs text-muted-foreground">
-          {userName} · {role === "owner" ? "Owner" : "Staff"}
-        </p>
-      </div>
+    <div className={cn("flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gold-soft", className)}>
+      {logoUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={logoUrl} alt="" className="size-full object-contain" />
+      ) : (
+        <BrandIcon className="size-1/2 text-[oklch(0.55_0.12_70)]" />
+      )}
     </div>
   );
 }
 
 /** Left sidebar for tablets/desktops (md and up). */
-export function Sidebar(props: Props) {
+export function Sidebar({ shopName, userName, role, logoUrl }: Props) {
   const pathname = usePathname();
   return (
-    <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-6 border-r bg-background py-4 md:flex">
-      <ShopHeader {...props} />
-      <div className="flex-1 overflow-y-auto px-2">
-        <NavList pathname={pathname} />
+    <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground md:flex">
+      <div className="flex items-center gap-3 px-5 pt-6 pb-5">
+        <ShopMark logoUrl={logoUrl} className="size-11" />
+        <div className="min-w-0">
+          <p className="truncate font-semibold text-sidebar-accent-foreground">{shopName}</p>
+          <p className="truncate text-xs text-sidebar-foreground/70">
+            {userName} · {role === "owner" ? "Owner" : "Staff"}
+          </p>
+        </div>
       </div>
-      <div className="px-2">
-        <LogoutButton />
+
+      <div className="px-4 pb-4">
+        <Link
+          href="/billing/new"
+          className="flex h-11 items-center justify-center gap-2 rounded-xl bg-sidebar-primary font-semibold text-sidebar-primary-foreground shadow-sm transition hover:brightness-105"
+        >
+          <Plus className="size-5" /> New bill
+        </Link>
       </div>
+
+      <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3">
+        {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+          const active = isActive(pathname, href);
+          return (
+            <Link
+              key={href}
+              href={href}
+              className={cn(
+                "relative flex h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors",
+                active
+                  ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                  : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
+              )}
+            >
+              {active && <span className="absolute inset-y-2 left-0 w-1 rounded-full bg-sidebar-primary" />}
+              <Icon className={cn("size-[18px]", active && "text-sidebar-primary")} />
+              {label}
+            </Link>
+          );
+        })}
+      </nav>
+
+      <form action={logout} className="border-t border-sidebar-border p-3">
+        <button
+          type="submit"
+          className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-sm text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground"
+        >
+          <LogOut className="size-[18px]" /> Log out
+        </button>
+      </form>
     </aside>
   );
 }
 
 /** Top bar + bottom tab bar for phones (below md). */
-export function MobileNav(props: Props) {
+export function MobileNav({ shopName, userName, role, logoUrl }: Props) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const bottomItems = NAV_ITEMS.filter((i) => BOTTOM_NAV_HREFS.includes(i.href));
-  const moreActive = !BOTTOM_NAV_HREFS.some((h) => isActive(pathname, h));
+  const [left, right] = [BOTTOM_NAV_HREFS.slice(0, 2), BOTTOM_NAV_HREFS.slice(2)];
+  const item = (href: string) => NAV_ITEMS.find((i) => i.href === href)!;
+  const moreActive = !BOTTOM_NAV_HREFS.some((h) => isActive(pathname, h)) && !isActive(pathname, "/billing");
+
+  const tab = (href: string) => {
+    const { label, icon: Icon } = item(href);
+    const active = isActive(pathname, href);
+    return (
+      <Link
+        key={href}
+        href={href}
+        className={cn(
+          "flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium",
+          active ? "text-primary" : "text-muted-foreground",
+        )}
+      >
+        <span className={cn("flex h-7 w-12 items-center justify-center rounded-full", active && "bg-primary/10")}>
+          <Icon className="size-5" />
+        </span>
+        {label}
+      </Link>
+    );
+  };
 
   return (
     <>
-      <header className="sticky top-0 z-40 flex h-14 items-center border-b bg-background/95 px-1 backdrop-blur md:hidden">
-        <ShopHeader {...props} />
+      <header className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b bg-background/90 px-4 backdrop-blur md:hidden">
+        <ShopMark logoUrl={logoUrl} className="size-9" />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold">{shopName}</p>
+          <p className="truncate text-[11px] text-muted-foreground">
+            {userName} · {role === "owner" ? "Owner" : "Staff"}
+          </p>
+        </div>
       </header>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t bg-background pb-[env(safe-area-inset-bottom)] md:hidden">
-        {bottomItems.map(({ href, label, icon: Icon }) => (
-          <Link
-            key={href}
-            href={href}
-            className={cn(
-              "flex flex-col items-center gap-1 py-2 text-[11px] font-medium",
-              isActive(pathname, href) ? "text-primary" : "text-muted-foreground",
-            )}
-          >
-            <Icon className="size-5" />
-            {label}
-          </Link>
-        ))}
-        <Sheet open={open} onOpenChange={setOpen}>
-          <SheetTrigger
-            className={cn(
-              "flex flex-col items-center gap-1 py-2 text-[11px] font-medium",
-              moreActive ? "text-primary" : "text-muted-foreground",
-            )}
-          >
-            <Menu className="size-5" />
-            More
-          </SheetTrigger>
-          <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto pb-[calc(1rem+env(safe-area-inset-bottom))]">
-            <SheetHeader>
-              <SheetTitle>Menu</SheetTitle>
-            </SheetHeader>
-            <div className="flex flex-col gap-2 px-4">
-              <NavList pathname={pathname} onNavigate={() => setOpen(false)} />
-              <LogoutButton />
-            </div>
-          </SheetContent>
-        </Sheet>
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_oklch(0.3_0.04_40/0.06)] backdrop-blur md:hidden">
+        <div className="grid h-16 grid-cols-5">
+          {left.map(tab)}
+          <div className="flex items-start justify-center">
+            <Link
+              href="/billing/new"
+              aria-label="New bill"
+              className="-mt-5 flex size-14 flex-col items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/30 ring-4 ring-background active:scale-95"
+            >
+              <Plus className="size-6" />
+              <span className="text-[10px] font-semibold leading-none">Bill</span>
+            </Link>
+          </div>
+          {right.slice(0, 1).map(tab)}
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger
+              className={cn(
+                "flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium",
+                moreActive ? "text-primary" : "text-muted-foreground",
+              )}
+            >
+              <span className={cn("flex h-7 w-12 items-center justify-center rounded-full", moreActive && "bg-primary/10")}>
+                <Menu className="size-5" />
+              </span>
+              More
+            </SheetTrigger>
+            <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto rounded-t-3xl pb-[calc(1rem+env(safe-area-inset-bottom))]">
+              <SheetHeader>
+                <SheetTitle>Menu</SheetTitle>
+              </SheetHeader>
+              <div className="grid grid-cols-3 gap-2 px-4">
+                {NAV_ITEMS.map(({ href, label, icon: Icon }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    onClick={() => setOpen(false)}
+                    className={cn(
+                      "flex flex-col items-center gap-2 rounded-2xl border p-3 text-xs font-medium",
+                      isActive(pathname, href) ? "border-primary/30 bg-primary/5 text-primary" : "bg-card",
+                    )}
+                  >
+                    <Icon className="size-5" />
+                    {label}
+                  </Link>
+                ))}
+              </div>
+              <form action={logout} className="px-4 pt-2">
+                <button
+                  type="submit"
+                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border text-sm text-muted-foreground"
+                >
+                  <LogOut className="size-4" /> Log out
+                </button>
+              </form>
+            </SheetContent>
+          </Sheet>
+        </div>
       </nav>
     </>
   );

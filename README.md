@@ -3,7 +3,7 @@
 Billing, stock, girvi and catalogue app for a jewellery shop.
 Next.js 15 (App Router) · TypeScript · Tailwind CSS · shadcn/ui · Supabase (Auth + Postgres) · Drizzle ORM.
 
-> Status: **Step 1** done. That covers project setup, login/signup and the app layout with empty pages.
+> Status: **Phase 1 done (Steps 1–9)**: login, settings and rates (gold per gram, silver per kg, own purities like 60%), stock, labels and scanning, customers, bill maths, billing, invoice PDF / 80 mm receipt / WhatsApp, dashboard with live market rate, reports with Excel export, installable app. To put it online, follow `docs/DEPLOY.md`.
 
 ## Setup
 
@@ -26,7 +26,7 @@ cp .env.example .env.local
 | `NEXT_PUBLIC_SUPABASE_URL` | Project Settings → API → Project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Project Settings → API → `anon` `public` key |
 | `SUPABASE_SERVICE_ROLE_KEY` | Project Settings → API → `service_role` key (secret, not used yet) |
-| `DATABASE_URL` | **Connect** button (top of dashboard) → *Transaction pooler* URI (port **6543**). Put your DB password in place of `[YOUR-PASSWORD]`. |
+| `DATABASE_URL` | **Connect** button (top of dashboard) → *Session pooler* URI (port **5432**). Put your DB password in place of `[YOUR-PASSWORD]`. Not the Transaction pooler (6543): it hangs when many queries run at once. |
 
 `.env.local` is git-ignored. Never commit it.
 
@@ -46,10 +46,14 @@ Supabase Dashboard → **Authentication**:
   - If you leave it **on**, Supabase emails a link. Set **URL Configuration → Site URL** to `http://localhost:3000` and add `http://localhost:3000/auth/callback` to **Redirect URLs**.
 
 ### 6. Run
+For daily use (fast, and works on phones on the same Wi-Fi, including the camera):
 ```bash
-npm run dev
+npm run build
+npm run shop
 ```
-Open http://localhost:3000.
+It prints the laptop and phone addresses. The first time, the browser warns the connection is not private; choose Advanced → Proceed.
+
+While changing code, use `npm run dev` instead and open http://localhost:3000.
 
 ## How sign-up works
 - The **first** person to sign up creates the shop and becomes its **owner**.
@@ -61,7 +65,9 @@ Open http://localhost:3000.
 |---|---|
 | `npm run dev` | Start dev server on http://localhost:3000 |
 | `npm run build` / `npm start` | Production build / serve |
+| `npm run shop` | Run the built app over https for laptop + phone (after `npm run build`) |
 | `npm run lint` | ESLint |
+| `npm test` | Unit tests for the bill maths (`lib/calc`) |
 | `npm run db:generate` | Create a new migration after editing `db/schema.ts` |
 | `npm run db:migrate` | Apply migrations to Supabase |
 | `npm run db:studio` | Browse the database in Drizzle Studio |

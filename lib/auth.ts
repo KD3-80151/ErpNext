@@ -9,10 +9,11 @@ import { createClient } from "@/lib/supabase/server";
 /** Logged-in user + their profile and shop. Redirects to /login if not logged in. */
 export const getSession = cache(async () => {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  // Verifies the signed login token locally (no network call), so pages load faster.
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (!claims?.sub) redirect("/login");
+  const user = { id: claims.sub, email: claims.email ?? null };
 
   const [row] = await db
     .select({ profile: profiles, shop: shops })

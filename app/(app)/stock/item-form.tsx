@@ -12,7 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { compressImage } from "@/lib/image";
-import { MAKING_TYPES, METALS, PHOTO_BUCKET, PURITIES, STATUSES, selectClass } from "@/lib/stock-config";
+import { purityOptions } from "@/lib/purity";
+import { MAKING_TYPES, METALS, PHOTO_BUCKET, STATUSES, selectClass } from "@/lib/stock-config";
 import { createClient } from "@/lib/supabase/client";
 import { gramsToMg, mgToGrams } from "@/lib/weight";
 
@@ -41,9 +42,11 @@ type Props = {
   initial: ItemFormValues;
   photoUrl: string | null;
   categories: { id: string; name: string }[];
+  /** The shop's own gold purities, like "60%". */
+  customPurities: string[];
 };
 
-export function ItemForm({ shopId, isOwner, itemId, initial, photoUrl, categories }: Props) {
+export function ItemForm({ shopId, isOwner, itemId, initial, photoUrl, categories, customPurities }: Props) {
   const router = useRouter();
   const [values, setValues] = useState(initial);
   const [file, setFile] = useState<File | null>(null);
@@ -109,7 +112,7 @@ export function ItemForm({ shopId, isOwner, itemId, initial, photoUrl, categorie
     return (
       <div className="grid content-start gap-1.5">
         <Label htmlFor={key}>{label}</Label>
-        <Input id={key} className="h-9" value={values[key]} onChange={set(key)} autoComplete="off" {...props} />
+        <Input id={key} className="h-10" value={values[key]} onChange={set(key)} autoComplete="off" {...props} />
       </div>
     );
   }
@@ -197,14 +200,14 @@ export function ItemForm({ shopId, isOwner, itemId, initial, photoUrl, categorie
           <div className="grid content-start gap-1.5">
             <Label htmlFor="purity">Purity</Label>
             <select id="purity" className={selectClass} value={values.purity} onChange={set("purity")}>
-              {PURITIES[values.metal].map((p) => (
+              {[...new Set([...purityOptions(values.metal, customPurities), values.purity])].map((p) => (
                 <option key={p} value={p}>
                   {p}
                 </option>
               ))}
             </select>
           </div>
-          {input("huid", "HUID (optional)", { maxLength: 6, className: "h-9 uppercase" })}
+          {input("huid", "HUID (optional)", { maxLength: 6, className: "h-10 uppercase" })}
           {itemId && (
             <div className="grid content-start gap-1.5">
               <Label htmlFor="status">Status</Label>
@@ -229,7 +232,7 @@ export function ItemForm({ shopId, isOwner, itemId, initial, photoUrl, categorie
           {input("stoneWt", "Stone", { inputMode: "decimal", placeholder: "0" })}
           <div className="grid content-start gap-1.5">
             <Label htmlFor="netWt">Net (auto)</Label>
-            <Input id="netWt" className="h-9 bg-muted font-semibold" value={net} readOnly tabIndex={-1} />
+            <Input id="netWt" className="h-10 bg-muted font-semibold" value={net} readOnly tabIndex={-1} />
           </div>
         </CardContent>
       </Card>

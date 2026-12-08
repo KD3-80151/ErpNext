@@ -9,7 +9,7 @@ export default async function NewCustomerPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold tracking-tight">Add customer</h1>
+      <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Add customer</h1>
       <CustomerForm
         customerId={null}
         initial={{

@@ -38,9 +38,7 @@ function conditions(shopId: string, f: StockFilters): SQL[] {
   if (f.metal && (items.metal.enumValues as string[]).includes(f.metal)) {
     where.push(eq(items.metal, f.metal as (typeof items.metal.enumValues)[number]));
   }
-  if (f.purity && (items.purity.enumValues as string[]).includes(f.purity)) {
-    where.push(eq(items.purity, f.purity as (typeof items.purity.enumValues)[number]));
-  }
+  if (f.purity && f.purity.length <= 6) where.push(eq(items.purity, f.purity));
   const min = f.minWt ? gramsToMg(f.minWt) : null;
   if (min !== null) where.push(gte(items.netWt, mgToGrams(min)));
   const max = f.maxWt ? gramsToMg(f.maxWt) : null;

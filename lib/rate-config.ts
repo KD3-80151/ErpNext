@@ -4,12 +4,15 @@ export type Purity = "24K" | "22K" | "18K" | "14K" | "999" | "925";
 
 export type RateField = { metal: Metal; purity: Purity; label: string };
 
+/** Gold rates are per gram, silver per kg. */
+export const unitText = (metal: string) => (metal === "silver" ? "per kg" : "per gram");
+
 export const GOLD_FIELDS: RateField[] = [
   { metal: "gold", purity: "24K", label: "Gold 24K" },
   { metal: "gold", purity: "22K", label: "Gold 22K" },
   { metal: "gold", purity: "18K", label: "Gold 18K" },
-  { metal: "gold", purity: "14K", label: "Gold 14K" },
 ];
+// 14K and the shop's own purities (like 60%) are worked out from 24K, see lib/purity.ts.
 
 export const SILVER_FIELDS: RateField[] = [
   { metal: "silver", purity: "999", label: "Silver 999" },

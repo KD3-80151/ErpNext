@@ -57,6 +57,27 @@
       "when": 1796721703886,
       "tag": "0007_customers_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796753653501,
+      "tag": "0008_billing",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796753653962,
+      "tag": "0009_billing_rls",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796755779655,
+      "tag": "0010_custom_purity",
+      "breakpoints": true
     }
   ]
 }

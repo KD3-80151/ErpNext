@@ -5,7 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { getSession } from "@/lib/auth";
 import { PAGE_SIZE, listCategories, listItems, stockSummary, type StockFilters } from "@/lib/stock";
-import { METALS, PURITIES, STATUSES, selectClass, statusLabel } from "@/lib/stock-config";
+import { getCustomPurities, purityOptions } from "@/lib/purity";
+import { METALS, STATUSES, selectClass, statusLabel } from "@/lib/stock-config";
 import { formatGrams } from "@/lib/weight";
 import { LabelSelection } from "./label-selection";
 import { ScanButton } from "./scan-button";
@@ -19,7 +20,7 @@ export default async function StockPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { profile } = await getSession();
+  const { profile, shop } = await getSession();
   if (!profile) return null;
 
   const sp = await searchParams;
@@ -46,7 +47,7 @@ export default async function StockPage({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Stock</h1>
+        <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Stock</h1>
         <div className="flex gap-2">
           <ScanButton />
           <Link href="/stock/new" className={buttonVariants({ size: "lg" })}>
@@ -87,7 +88,7 @@ export default async function StockPage({
             name="q"
             defaultValue={filters.q}
             placeholder="Search tag no, name, HUID, category"
-            className="h-9 bg-background"
+            className="h-10 bg-background"
           />
           <Button type="submit" size="lg">
             <Search /> Search
@@ -122,7 +123,7 @@ export default async function StockPage({
             </select>
             <select name="purity" aria-label="Purity" className={selectClass} defaultValue={filters.purity ?? ""}>
               <option value="">All purities</option>
-              {[...PURITIES.gold, ...PURITIES.silver].map((p) => (
+              {[...purityOptions("gold", getCustomPurities(shop?.settings)), ...purityOptions("silver", [])].map((p) => (
                 <option key={p} value={p}>
                   {p}
                 </option>
@@ -133,14 +134,14 @@ export default async function StockPage({
               inputMode="decimal"
               placeholder="Min net wt (g)"
               defaultValue={filters.minWt}
-              className="h-9"
+              className="h-10"
             />
             <Input
               name="maxWt"
               inputMode="decimal"
               placeholder="Max net wt (g)"
               defaultValue={filters.maxWt}
-              className="h-9"
+              className="h-10"
             />
           </div>
           <div className="mt-3 flex gap-2">

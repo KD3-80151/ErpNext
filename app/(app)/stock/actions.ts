@@ -8,7 +8,8 @@ import { categories, itemImages, items, shops } from "@/db/schema";
 import { getSession } from "@/lib/auth";
 import { rupeesToPaise } from "@/lib/money";
 import { isUuid } from "@/lib/stock";
-import { PHOTO_BUCKET, PURITIES } from "@/lib/stock-config";
+import { getCustomPurities, isValidPurity, STANDARD_PURITIES } from "@/lib/purity";
+import { PHOTO_BUCKET } from "@/lib/stock-config";
 import { gramsToMg, mgToGrams } from "@/lib/weight";
 
 export type SaveItemResult = { error: string } | { id: string; tagNo: string; oldPhotoUrl: string | null };
@@ -54,8 +55,8 @@ function amount(v: string): number | null {
 }
 
 export async function saveItem(itemId: string | null, formData: FormData): Promise<SaveItemResult> {
-  const { user, profile } = await getSession();
-  if (!profile) return { error: "Your account is not linked to a shop." };
+  const { user, profile, shop } = await getSession();
+  if (!profile || !shop) return { error: "Your account is not linked to a shop." };
   const isOwner = profile.role === "owner";
   const shopId = profile.shopId;
   if (itemId && !isUuid(itemId)) return { error: "Item not found." };
@@ -81,7 +82,11 @@ export async function saveItem(itemId: string | null, formData: FormData): Promi
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const d = parsed.data;
 
-  if (!(PURITIES[d.metal] as readonly string[]).includes(d.purity)) return { error: "Choose a purity for this metal." };
+  // Standard purities, or one of the shop's own gold purities (an item keeps its purity if it was removed later).
+  const known =
+    (STANDARD_PURITIES[d.metal] as readonly string[]).includes(d.purity) ||
+    (d.metal === "gold" && getCustomPurities(shop.settings).includes(d.purity));
+  if (!isValidPurity(d.metal, d.purity) || (!known && !itemId)) return { error: "Choose a purity for this metal." };
 
   const gross = gramsToMg(d.grossWt);
   if (gross === null || gross <= 0) return { error: "Enter gross weight in grams (up to 3 decimals)." };
@@ -114,7 +119,7 @@ export async function saveItem(itemId: string | null, formData: FormData): Promi
     name: d.name,
     categoryId: d.categoryId,
     metal: d.metal,
-    purity: d.purity as (typeof items.purity.enumValues)[number],
+    purity: d.purity,
     grossWt: mgToGrams(gross),
     stoneWt: mgToGrams(stone),
     netWt: mgToGrams(gross - stone),

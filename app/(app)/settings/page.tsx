@@ -1,7 +1,11 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getSession } from "@/lib/auth";
 import { getLabelSettings } from "@/lib/label";
+import { getInvoiceTerms } from "@/lib/invoice-terms";
+import { getCustomPurities } from "@/lib/purity";
+import { CustomPuritiesForm } from "./custom-purities-form";
 import { LabelForm } from "./label-form";
+import { TermsForm } from "./terms-form";
 import { LogoUploader } from "./logo-uploader";
 import { SettingsForm } from "./settings-form";
 
@@ -14,7 +18,7 @@ export default async function SettingsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
+      <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Settings</h1>
       {!isOwner && (
         <p className="rounded-lg border bg-background p-3 text-sm text-muted-foreground">
           Only the owner can change settings. You can view them here.
@@ -57,6 +61,33 @@ export default async function SettingsPage() {
               gstPercent: shop.gstPercent,
             }}
           />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Your own gold purities</CardTitle>
+          <CardDescription>
+            For jewellery you make yourself, like 60% gold. These appear in the purity list for items and bills.
+            The rate is worked out from today&apos;s 24K rate (60% of 24K).
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <CustomPuritiesForm
+            key={shop.updatedAt.toISOString()}
+            initial={getCustomPurities(shop.settings)}
+            readOnly={!isOwner}
+          />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Invoice terms</CardTitle>
+          <CardDescription>Printed at the bottom of every bill. One point per line.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <TermsForm key={shop.updatedAt.toISOString()} terms={getInvoiceTerms(shop.settings)} readOnly={!isOwner} />
         </CardContent>
       </Card>
 

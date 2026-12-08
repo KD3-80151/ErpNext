@@ -11,8 +11,8 @@ import { ALL_RATE_FIELDS, rateKey } from "@/lib/rate-config";
 
 export type RatesState = { error?: string; saved?: number } | undefined;
 
-// Max sane rate per gram: ₹10,00,000 (guards against typos like an extra zero or two).
-const MAX_PAISE = 1_000_000 * 100;
+// Max sane rate: gold ₹10,00,000 per gram, silver ₹1 crore per kg (guards against an extra zero or two).
+const MAX_PAISE = { gold: 1_000_000 * 100, silver: 10_000_000 * 100 };
 
 export async function saveTodayRates(_prev: RatesState, formData: FormData): Promise<RatesState> {
   const { user, profile } = await getSession();
@@ -27,7 +27,7 @@ export async function saveTodayRates(_prev: RatesState, formData: FormData): Pro
     if (!raw) continue;
     const paise = rupeesToPaise(raw);
     if (paise === null || paise <= 0) return { error: `${f.label}: enter a valid rate like 7250 or 7250.50.` };
-    if (paise > MAX_PAISE) return { error: `${f.label}: rate looks too high. Please check.` };
+    if (paise > MAX_PAISE[f.metal]) return { error: `${f.label}: rate looks too high. Please check.` };
     rows.push({
       shopId: profile.shopId,
       date,

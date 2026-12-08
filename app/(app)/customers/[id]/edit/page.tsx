@@ -14,7 +14,7 @@ export default async function EditCustomerPage({ params }: { params: Promise<{ i
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold tracking-tight">Edit customer</h1>
+      <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Edit customer</h1>
       <CustomerForm
         key={c.updatedAt.toISOString()}
         customerId={c.id}

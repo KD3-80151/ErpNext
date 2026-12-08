@@ -34,14 +34,15 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     shopName: shop.name,
     userName: profile.fullName ?? user.email ?? "",
     role: profile.role,
+    logoUrl: shop.logoUrl,
   };
 
   return (
-    <div className="flex min-h-dvh bg-muted/30">
+    <div className="flex min-h-dvh bg-background">
       <Sidebar {...navProps} />
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileNav {...navProps} />
-        <main className="mx-auto w-full max-w-5xl flex-1 p-4 pb-24 md:p-8 md:pb-8">{children}</main>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-4 pb-28 md:px-8 md:pt-8 md:pb-10">{children}</main>
       </div>
     </div>
   );
