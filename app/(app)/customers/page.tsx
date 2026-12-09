@@ -104,10 +104,10 @@ export default async function CustomersPage({
         ) : null}
       </p>
 
-      <ul className="grid gap-2 sm:grid-cols-2">
+      <ul className="stagger grid gap-2 sm:grid-cols-2">
         {rows.map((c) => (
           <li key={c.id}>
-            <Link href={`/customers/${c.id}`} className="block rounded-lg border bg-background p-3 hover:bg-muted">
+            <Link href={`/customers/${c.id}`} className="block rounded-2xl border bg-card p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md active:scale-[0.99]">
               <p className="truncate text-sm font-semibold">{c.name}</p>
               <p className="truncate text-sm text-muted-foreground tabular-nums">+91 {c.phone}</p>
             </Link>

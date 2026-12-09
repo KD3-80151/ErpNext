@@ -86,14 +86,14 @@ export default async function BillsPage({
           )}
         </div>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="stagger flex flex-col gap-2">
           {rows.map((b) => {
             const cancelled = b.status === "cancelled";
             return (
               <li key={b.id}>
                 <Link
                   href={`/billing/${b.id}`}
-                  className="flex items-center gap-3 rounded-2xl border bg-card p-3 transition hover:border-primary/30 hover:bg-accent/40"
+                  className="flex items-center gap-3 rounded-2xl border bg-card p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md active:scale-[0.99]"
                 >
                   <div
                     className={cn(

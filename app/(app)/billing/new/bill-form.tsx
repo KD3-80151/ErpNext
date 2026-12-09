@@ -16,6 +16,7 @@ import {
   UserRound,
   X,
 } from "lucide-react";
+import { AnimatedNumber } from "@/components/animated-number";
 import { BarcodeScannerSheet } from "@/components/barcode-scanner";
 import { useT } from "@/components/language";
 import { Button } from "@/components/ui/button";
@@ -390,7 +391,7 @@ export function BillForm({
               {t(isEstimate ? "Estimate total" : "Customer pays")}
             </p>
             <p className="num truncate text-xl font-bold">
-              {formatINR(payable)}
+              <AnimatedNumber value={payable} duration={400} />
               {!isEstimate && paid > 0 && balance !== 0 && (
                 <span className={cn("ml-2 text-xs font-medium", balance > 0 ? "text-amber-700" : "text-destructive")}>
                   {balance > 0 ? `Due ${formatINR(balance)}` : `Paid ${formatINR(-balance)} extra`}
@@ -792,7 +793,7 @@ function LineEditor({
   const noRate = !paise(line.rate);
 
   return (
-    <li className="rounded-2xl border bg-card p-3 shadow-[0_1px_2px_oklch(0.3_0.04_40/0.04)]">
+    <li className="rounded-2xl border bg-card p-3 shadow-[0_1px_2px_oklch(0.3_0.04_40/0.04)] motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-2 motion-safe:duration-300">
       <div className="flex items-start gap-3">
         {line.item ? (
           <Thumb src={line.item.photo} />
@@ -1149,7 +1150,9 @@ function Summary({
       </CardContent>
       <div className="mt-1 flex items-center justify-between gap-3 border-t bg-gold-soft px-4 py-3">
         <span className="font-semibold">{t(isEstimate ? "Estimate total" : "Customer pays")}</span>
-        <span className="num text-2xl font-bold text-primary">{formatINR(totals.payablePaise)}</span>
+        <span className="num text-2xl font-bold text-primary">
+          <AnimatedNumber value={totals.payablePaise} duration={400} />
+        </span>
       </div>
       {!isEstimate && paid > 0 && (
         <div className="flex flex-col gap-1 px-4 pt-3 text-sm">

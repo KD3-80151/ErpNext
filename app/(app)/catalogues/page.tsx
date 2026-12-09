@@ -31,10 +31,10 @@ export default async function CataloguesPage() {
           </Link>
         </div>
       ) : (
-        <ul className="grid gap-2 sm:grid-cols-2">
+        <ul className="stagger grid gap-2 sm:grid-cols-2">
           {list.map((c) => (
             <li key={c.id}>
-              <Link href={`/catalogues/${c.id}`} className="flex items-center gap-3 rounded-2xl border bg-card p-3 hover:border-primary/30 hover:bg-accent/40">
+              <Link href={`/catalogues/${c.id}`} className="flex items-center gap-3 rounded-2xl border bg-card p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md">
                 <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-gold-soft">
                   <BookImage className="size-5 text-[oklch(0.55_0.12_70)]" />
                 </div>

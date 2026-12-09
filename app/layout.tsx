@@ -26,7 +26,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
       <body className="font-sans antialiased">
         {children}
-        <Toaster />
+        <Toaster richColors position="top-center" />
         <ServiceWorkerRegister />
       </body>
     </html>

@@ -2,6 +2,7 @@ import {
   BarChart3,
   BookImage,
   History,
+  Inbox,
   Gem,
   Camera,
   HandCoins,
@@ -27,6 +28,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/catalogues", label: "Catalogues", icon: BookImage },
   { href: "/reports", label: "Reports", icon: BarChart3, ownerOnly: true },
   { href: "/activity", label: "Activity", icon: History, ownerOnly: true },
+  { href: "/enquiries", label: "Enquiries", icon: Inbox, ownerOnly: true },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 

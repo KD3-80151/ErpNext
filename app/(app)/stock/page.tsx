@@ -159,7 +159,7 @@ export default async function StockPage({
 
       {rows.length > 0 && (
         <LabelSelection key={pageHref(page)}>
-          <ul className="grid gap-2 sm:grid-cols-2">
+          <ul className="stagger grid gap-2 sm:grid-cols-2">
             {rows.map(({ item, category, photo }) => (
               <li key={item.id} className="flex items-center gap-2">
                 <label className="flex shrink-0 items-center self-stretch px-1">
@@ -168,7 +168,7 @@ export default async function StockPage({
                 </label>
                 <Link
                   href={`/stock/${item.id}`}
-                  className="flex min-w-0 flex-1 items-center gap-3 rounded-lg border bg-background p-2 hover:bg-muted"
+                  className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl border bg-card p-2 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md active:scale-[0.99]"
                 >
                   <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted">
                     {photo ? (

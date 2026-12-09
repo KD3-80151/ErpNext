@@ -15,6 +15,7 @@ const HI: Record<string, string> = {
   Catalogues: "कैटलॉग",
   Reports: "रिपोर्ट",
   Activity: "गतिविधि",
+  Enquiries: "पूछताछ",
   Settings: "सेटिंग्स",
   More: "और",
   Menu: "मेनू",

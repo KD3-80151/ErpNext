@@ -402,6 +402,23 @@ export const expenses = pgTable(
   (t) => [index("expenses_shop_date_idx").on(t.shopId, t.date)],
 );
 
+// ---------- Enquiries from the public website (shop owners interested in the app)
+export const leads = pgTable(
+  "leads",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    shopName: text("shop_name").notNull(),
+    phone: text("phone").notNull(),
+    city: text("city"),
+    plan: text("plan"),
+    message: text("message"),
+    status: text("status").notNull().default("new"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("leads_created_idx").on(t.createdAt), index("leads_phone_idx").on(t.phone)],
+);
+
 export type Shop = typeof shops.$inferSelect;
 export type Profile = typeof profiles.$inferSelect;
 export type MetalRate = typeof metalRates.$inferSelect;

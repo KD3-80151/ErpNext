@@ -70,11 +70,11 @@ export default async function PublicCatalogue({ params }: { params: Promise<{ sl
         ) : (
           <>
             <p className="mt-1 text-sm text-muted-foreground">{entries.length} designs available</p>
-            <ul className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+            <ul className="stagger mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
               {entries.map((e) => {
                 const ask = `Hello ${shop.name}, I am interested in ${e.title} (code ${e.tagNo}, ${metalLabel(e.metal)} ${e.purity}, ${Number(e.netWt).toFixed(2)} g) from your catalogue "${catalogue.title}": ${link}`;
                 return (
-                  <li key={e.id} className="flex flex-col overflow-hidden rounded-2xl border bg-card shadow-[0_1px_2px_oklch(0.3_0.04_40/0.06)]">
+                  <li key={e.id} className="flex flex-col overflow-hidden rounded-2xl border bg-card shadow-[0_1px_2px_oklch(0.3_0.04_40/0.06)] transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
                     <div className="flex aspect-square items-center justify-center bg-white">
                       {e.photo ? (
                         // eslint-disable-next-line @next/next/no-img-element

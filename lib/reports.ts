@@ -7,6 +7,27 @@ const n = (v: unknown) => Number(v ?? 0);
 const activeInvoice = (shopId: string) =>
   and(eq(invoices.shopId, shopId), eq(invoices.type, "tax_invoice"), eq(invoices.status, "final"));
 
+/** Sales on active tax invoices for each of the 7 days ending on `day` (oldest first). */
+export async function last7Days(shopId: string, day: string) {
+  const start = new Date(`${day}T00:00:00Z`);
+  start.setUTCDate(start.getUTCDate() - 6);
+  const from = start.toISOString().slice(0, 10);
+  const rows = await db
+    .select({ date: invoices.date, total: sql<string>`sum(${invoices.totalPaise})`, bills: sql<string>`count(*)` })
+    .from(invoices)
+    .where(and(activeInvoice(shopId), gte(invoices.date, from), lte(invoices.date, day)))
+    .groupBy(invoices.date);
+  const byDate = new Map(rows.map((r) => [r.date, r]));
+  const fmt = new Intl.DateTimeFormat("en-IN", { weekday: "short", timeZone: "UTC" });
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(start);
+    d.setUTCDate(start.getUTCDate() + i);
+    const date = d.toISOString().slice(0, 10);
+    const r = byDate.get(date);
+    return { date, label: i === 6 ? "Today" : fmt.format(d), salesPaise: n(r?.total), bills: n(r?.bills) };
+  });
+}
+
 /** A category is "low" when it has had stock before and 2 or fewer pieces are left. */
 export const LOW_STOCK_LEVEL = 2;
 
