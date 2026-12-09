@@ -5,7 +5,7 @@ Next.js 15 (App Router) · TypeScript · Tailwind CSS · shadcn/ui · Supabase (
 
 > Live: https://erpnext-ecru.vercel.app (Vercel project `erpnext`; every `git push` deploys).
 >
-> Status: **Phase 1 done (Steps 1–9) + Steps 10–12 (photo studio with background removal, 6 backdrops, auto centring and batch mode; shareable catalogues with public link, prices, WhatsApp enquiry and PDF)**: login, settings and rates (gold per gram, silver per kg, own purities like 60%), stock, labels and scanning, customers, bill maths, billing, invoice PDF / 80 mm receipt / WhatsApp, dashboard with live market rate, reports with Excel export, installable app. To put it online, follow `docs/DEPLOY.md`.
+> Status: **Phase 1 done (Steps 1–9) + Steps 10–12 (photo studio, backdrops, batch, catalogues) + Steps 15–17 (full reports with Excel, backup, staff logins and permissions, activity log, Hindi labels, optional AI photos)**. Girvi (Steps 13–14) is on hold: login, settings and rates (gold per gram, silver per kg, own purities like 60%), stock, labels and scanning, customers, bill maths, billing, invoice PDF / 80 mm receipt / WhatsApp, dashboard with live market rate, reports with Excel export, installable app. To put it online, follow `docs/DEPLOY.md`.
 
 ## Setup
 
@@ -91,3 +91,18 @@ middleware.ts       refreshes session; redirects logged-out users to /login
 ## Security notes
 - RLS is enabled on every table. Users can read only their own shop's data. Only the owner can update the shop or profiles.
 - `db/index.ts` (Drizzle) connects as the database owner and **bypasses RLS**. Use it only on the server, and always filter by the user's `shop_id`.
+
+## Backups
+- **In the app:** Settings → Backup → *Download backup* (owner only) gives a zip of all the shop's data as JSON and CSV.
+  Do this weekly and keep the file somewhere safe (Google Drive, a pen drive).
+- **In Supabase:** the free plan does not keep automatic backups you can restore yourself. The Pro plan adds daily
+  backups (Dashboard → Database → Backups), and *Point-in-time recovery* can be added on top. Until then, rely on the
+  weekly download above.
+- Photos live in Supabase Storage (bucket `item-photos`) and are not inside the zip.
+
+## AI model photos (optional, Step 17)
+Off unless `ENABLE_GEN_AI` is set (also in Vercel → Settings → Environment Variables):
+- `ENABLE_GEN_AI=true` and `GEMINI_API_KEY=…` (from https://aistudio.google.com → Get API key) to use Google Gemini.
+  Check in AI Studio that your key can make images for free; if Google asks for billing, it would cost money.
+- `ENABLE_GEN_AI=mock` is a test mode that makes tinted copies on the server, to try the screens without a key.
+- `GEN_AI_DAILY_LIMIT` (default 20) caps how many pictures the shop makes per day.

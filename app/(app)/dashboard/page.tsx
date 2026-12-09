@@ -6,6 +6,7 @@ import { MarketRatesCard, MarketRatesSkeleton, TodayRates } from "@/components/t
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getSession } from "@/lib/auth";
+import { getT } from "@/lib/i18n-server";
 import { formatDate, todayIST } from "@/lib/date";
 import { formatINR } from "@/lib/money";
 import { getRatesForDate } from "@/lib/rates";
@@ -18,7 +19,7 @@ export default async function DashboardPage() {
   const { profile, shop } = await getSession();
   if (!profile || !shop) return null;
   const today = todayIST();
-  const [rates, stats] = await Promise.all([getRatesForDate(profile.shopId, today), dashboardStats(profile.shopId, today)]);
+  const [rates, stats, t] = await Promise.all([getRatesForDate(profile.shopId, today), dashboardStats(profile.shopId, today), getT()]);
 
   const modes = [
     { key: "cash", label: "Cash", icon: Banknote },
@@ -31,7 +32,7 @@ export default async function DashboardPage() {
     <div className="flex flex-col gap-5">
       <PageHeader title="Dashboard" description={`${shop.name} · ${formatDate(today)}`}>
         <Link href="/billing/new" className={buttonVariants({ size: "lg" })}>
-          <Plus /> New bill
+          <Plus /> {t("New bill")}
         </Link>
       </PageHeader>
 
@@ -39,16 +40,16 @@ export default async function DashboardPage() {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat
           icon={ReceiptIndianRupee}
-          label="Today's sales"
+          label={t("Today's sales")}
           value={formatINR(stats.salesPaise)}
           note={`${stats.bills} ${stats.bills === 1 ? "bill" : "bills"}`}
           highlight
         />
-        <Stat icon={Wallet} label="Received today" value={formatINR(stats.receivedPaise)} note="All payment modes" />
-        <Stat icon={Package} label="Pieces sold today" value={String(stats.piecesSold)} note="On tax invoices" />
+        <Stat icon={Wallet} label={t("Received today")} value={formatINR(stats.receivedPaise)} note={t("All payment modes")} />
+        <Stat icon={Package} label={t("Pieces sold today")} value={String(stats.piecesSold)} note={t("On tax invoices")} />
         <Stat
           icon={TriangleAlert}
-          label="Due from customers"
+          label={t("Due from customers")}
           value={formatINR(stats.outstandingPaise)}
           note={`${stats.billsWithDue} ${stats.billsWithDue === 1 ? "bill" : "bills"} unpaid`}
           warn={stats.outstandingPaise > 0}
@@ -60,7 +61,7 @@ export default async function DashboardPage() {
           {modes.map(({ key, label, icon: Icon }) => (
             <div key={key} className="flex items-center gap-2 rounded-xl bg-muted/60 px-3 py-2">
               <Icon className="size-4 text-muted-foreground" />
-              <span className="text-sm text-muted-foreground">{label}</span>
+              <span className="text-sm text-muted-foreground">{t(label)}</span>
               <span className="num ml-auto text-sm font-semibold">{formatINR(stats.byMode[key] ?? 0)}</span>
             </div>
           ))}
@@ -76,9 +77,9 @@ export default async function DashboardPage() {
       <div className="grid gap-5 md:grid-cols-2">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between gap-2">
-            <CardTitle>Recent bills</CardTitle>
+            <CardTitle>{t("Recent bills")}</CardTitle>
             <Link href="/billing" className="text-sm font-medium text-primary underline">
-              All bills
+              {t("All bills")}
             </Link>
           </CardHeader>
           <CardContent>
@@ -108,7 +109,7 @@ export default async function DashboardPage() {
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between gap-2">
-            <CardTitle>Low stock</CardTitle>
+            <CardTitle>{t("Low stock")}</CardTitle>
             <span className="text-xs text-muted-foreground">{LOW_STOCK_LEVEL} or fewer pieces</span>
           </CardHeader>
           <CardContent>
@@ -120,7 +121,7 @@ export default async function DashboardPage() {
                   <li key={c.name} className="flex items-center justify-between py-2 text-sm">
                     <span>{c.name}</span>
                     <span className={cn("num rounded-full px-2 py-0.5 text-xs font-semibold", c.inStock === 0 ? "bg-destructive/10 text-destructive" : "bg-amber-100 text-amber-800")}>
-                      {c.inStock === 0 ? "None left" : `${c.inStock} left`}
+                      {c.inStock === 0 ? t("None left") : `${c.inStock} left`}
                     </span>
                   </li>
                 ))}

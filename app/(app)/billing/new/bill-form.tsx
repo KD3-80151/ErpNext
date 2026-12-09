@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { BarcodeScannerSheet } from "@/components/barcode-scanner";
+import { useT } from "@/components/language";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -109,6 +110,7 @@ export function BillForm({
   initial: BillFormInitial | null;
   warning: string | null;
 }) {
+  const t = useT();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [type, setType] = useState<"tax_invoice" | "estimate">("tax_invoice");
@@ -267,8 +269,8 @@ export function BillForm({
             value={type}
             onChange={setType}
             options={[
-              { value: "tax_invoice", label: "Tax invoice", hint: `GST ${Number(gstPercent)}%` },
-              { value: "estimate", label: "Estimate", hint: "No GST, items stay in stock" },
+              { value: "tax_invoice", label: t("Tax invoice"), hint: `GST ${Number(gstPercent)}%` },
+              { value: "estimate", label: t("Estimate"), hint: "No GST, items stay in stock" },
             ]}
           />
         )}
@@ -277,7 +279,7 @@ export function BillForm({
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between gap-2">
-            <CardTitle>Items</CardTitle>
+            <CardTitle>{t("Items")}</CardTitle>
             <span className="text-sm text-muted-foreground">{lines.length ? `${lines.length} on bill` : ""}</span>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
@@ -306,7 +308,7 @@ export function BillForm({
 
         <Card>
           <CardHeader>
-            <CardTitle>Discount</CardTitle>
+            <CardTitle>{t("Discount")}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-end">
             <Segmented
@@ -314,12 +316,12 @@ export function BillForm({
               value={discountMode}
               onChange={setDiscountMode}
               options={[
-                { value: "before_gst", label: "Before GST" },
-                { value: "after_gst", label: "Off final amount" },
+                { value: "before_gst", label: t("Before GST") },
+                { value: "after_gst", label: t("Off final amount") },
               ]}
             />
             <div className="grid flex-1 gap-1.5">
-              <Label htmlFor="discount">Amount (₹)</Label>
+              <Label htmlFor="discount">{t("Amount (₹)")}</Label>
               <Input
                 id="discount"
                 inputMode="decimal"
@@ -346,7 +348,7 @@ export function BillForm({
 
         <Card>
           <CardHeader>
-            <CardTitle>Notes</CardTitle>
+            <CardTitle>{t("Notes")}</CardTitle>
           </CardHeader>
           <CardContent>
             <Textarea
@@ -371,7 +373,7 @@ export function BillForm({
           pending={pending}
           onSave={submit}
           disabled={!lines.length || missingRate}
-          label={isEstimate ? "Save estimate" : "Save bill"}
+          label={t(isEstimate ? "Save estimate" : "Save bill")}
           className="mt-3"
         />
       </div>
@@ -385,7 +387,7 @@ export function BillForm({
         <div className="mx-auto flex max-w-3xl items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-              {isEstimate ? "Estimate total" : "Customer pays"}
+              {t(isEstimate ? "Estimate total" : "Customer pays")}
             </p>
             <p className="num truncate text-xl font-bold">
               {formatINR(payable)}
@@ -397,7 +399,7 @@ export function BillForm({
             </p>
           </div>
           <Button size="lg" onClick={submit} disabled={pending || !lines.length || missingRate} className="px-6">
-            {pending ? "Saving…" : isEstimate ? "Save estimate" : "Save bill"}
+            {t(pending ? "Saving…" : isEstimate ? "Save estimate" : "Save bill")}
           </Button>
         </div>
       </div>
@@ -494,6 +496,7 @@ function CustomerSection({
   onChange: (c: BillCustomer | null) => void;
   defaultState: string | null;
 }) {
+  const t = useT();
   const [query, setQuery] = useState("");
   const [adding, setAdding] = useState(false);
   const { results, loading } = useDebouncedSearch(query, searchCustomersForBill);
@@ -523,8 +526,8 @@ function CustomerSection({
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between gap-2">
-        <CardTitle>Customer</CardTitle>
-        <span className="text-xs text-muted-foreground">Optional if fully paid</span>
+        <CardTitle>{t("Customer")}</CardTitle>
+        <span className="text-xs text-muted-foreground">{t("Optional if fully paid")}</span>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         {adding ? (
@@ -553,7 +556,7 @@ function CustomerSection({
                 />
               </div>
               <Button variant="outline" onClick={() => setAdding(true)}>
-                <UserPlus /> New
+                <UserPlus /> {t("New")}
               </Button>
             </div>
             {query.trim() && (
@@ -655,6 +658,7 @@ function QuickAddCustomer({
 }
 
 function ItemSearch({ onAdd, onManual }: { onAdd: (item: BillItemOption) => string | null; onManual: () => void }) {
+  const t = useT();
   const [query, setQuery] = useState("");
   const [scanning, setScanning] = useState(false);
   const { results, loading } = useDebouncedSearch(query, searchItemsForBill);
@@ -690,10 +694,10 @@ function ItemSearch({ onAdd, onManual }: { onAdd: (item: BillItemOption) => stri
           />
         </div>
         <Button variant="outline" onClick={() => setScanning(true)} aria-label="Scan tag">
-          <ScanBarcode /> <span className="hidden sm:inline">Scan</span>
+          <ScanBarcode /> <span className="hidden sm:inline">{t("Scan")}</span>
         </Button>
         <Button variant="outline" onClick={onManual} aria-label="Add manual item">
-          <PenLine /> <span className="hidden sm:inline">Manual</span>
+          <PenLine /> <span className="hidden sm:inline">{t("Manual")}</span>
         </Button>
       </div>
 
@@ -782,6 +786,7 @@ function LineEditor({
   rateFor: (metal: string, purity: string) => string;
   customPurities: string[];
 }) {
+  const t = useT();
   const manual = !line.item;
   const makingLabel = line.makingType === "percent" ? "Making %" : line.makingType === "per_gram" ? "Making ₹/g" : "Making ₹";
   const noRate = !paise(line.rate);
@@ -865,7 +870,7 @@ function LineEditor({
           aria-invalid={noRate || undefined}
         />
         <label className="grid content-start gap-1">
-          <span className="text-xs font-medium text-muted-foreground">Making type</span>
+          <span className="text-xs font-medium text-muted-foreground">{t("Making type")}</span>
           <select
             className={selectClass}
             value={line.makingType}
@@ -873,7 +878,7 @@ function LineEditor({
           >
             {MAKING_TYPES.map((m) => (
               <option key={m.value} value={m.value}>
-                {m.value === "per_gram" ? "Per gram" : m.value === "percent" ? "Percent" : "Fixed"}
+                {t(m.value === "per_gram" ? "Per gram" : m.value === "percent" ? "Percent" : "Fixed")}
               </option>
             ))}
           </select>
@@ -885,7 +890,7 @@ function LineEditor({
 
       <div className="mt-3 flex items-center justify-between gap-2 border-t pt-2.5">
         <span className={cn("text-xs", noRate ? "font-medium text-destructive" : "text-muted-foreground")}>
-          {noRate ? `Enter today's ${line.metal} ${line.purity} rate` : "Line total"}
+          {noRate ? `Enter today's ${line.metal} ${line.purity} rate` : t("Line total")}
         </span>
         <span className="num text-base font-bold">{formatINR(price ?? 0)}</span>
       </div>
@@ -904,6 +909,7 @@ function OldGoldSection({
   setRows: React.Dispatch<React.SetStateAction<OldGoldRow[]>>;
   values: BillTotals["oldGold"] | undefined;
 }) {
+  const t = useT();
   const update = (key: string, patch: Partial<OldGoldRow>) =>
     setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
   const add = () =>
@@ -915,9 +921,9 @@ function OldGoldSection({
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between gap-2">
-        <CardTitle>Old gold exchange</CardTitle>
+        <CardTitle>{t("Old gold exchange")}</CardTitle>
         <Button variant="outline" size="sm" onClick={add}>
-          <Coins /> Add old gold
+          <Coins /> {t("Add old gold")}
         </Button>
       </CardHeader>
       {rows.length > 0 && (
@@ -994,19 +1000,20 @@ function PaymentSection({
   balance: number;
   payable: number;
 }) {
+  const t = useT();
   const update = (key: string, patch: Partial<PaymentRow>) =>
     setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
 
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between gap-2">
-        <CardTitle>Payment</CardTitle>
+        <CardTitle>{t("Payment")}</CardTitle>
         <Button
           variant="outline"
           size="sm"
           onClick={() => setRows((rs) => [...rs, { key: newKey(), mode: "upi", amount: "", reference: "" }])}
         >
-          <Plus /> Split payment
+          <Plus /> {t("Split payment")}
         </Button>
       </CardHeader>
       <CardContent className="flex flex-col gap-2">
@@ -1065,7 +1072,7 @@ function PaymentSection({
           );
         })}
         <div className="mt-1 flex items-center justify-between rounded-xl bg-muted px-3 py-2 text-sm">
-          <span className="text-muted-foreground">{balance < 0 ? "Paid too much by" : "Balance due"}</span>
+          <span className="text-muted-foreground">{balance < 0 ? "Paid too much by" : t("Balance due")}</span>
           <span className={cn("num font-semibold", balance < 0 && "text-destructive")}>{formatINR(Math.abs(balance))}</span>
         </div>
       </CardContent>
@@ -1088,6 +1095,7 @@ function Summary({
   paid: number;
   missingRate: boolean;
 }) {
+  const t = useT();
   if (!totals) {
     return (
       <Card>
@@ -1109,14 +1117,14 @@ function Summary({
   return (
     <Card className="overflow-hidden">
       <CardHeader>
-        <CardTitle>{isEstimate ? "Estimate summary" : "Bill summary"}</CardTitle>
+        <CardTitle>{t(isEstimate ? "Estimate summary" : "Bill summary")}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-2 text-sm">
-        {row("Items total", totals.subtotalPaise)}
-        {totals.discountPaise > 0 && row("Discount", totals.discountPaise, { minus: true })}
+        {row(t("Items total"), totals.subtotalPaise)}
+        {totals.discountPaise > 0 && row(t("Discount"), totals.discountPaise, { minus: true })}
         {!isEstimate && (
           <>
-            {row("Taxable value", totals.taxablePaise, { strong: true })}
+            {row(t("Taxable value"), totals.taxablePaise, { strong: true })}
             {interState
               ? row(`IGST ${Number(gstPercent)}%`, totals.igstPaise)
               : (
@@ -1125,13 +1133,13 @@ function Summary({
                   {row(`SGST ${half}%`, totals.sgstPaise)}
                 </>
               )}
-            {row("Invoice total", totals.invoiceTotalPaise, { strong: true })}
+            {row(t("Invoice total"), totals.invoiceTotalPaise, { strong: true })}
           </>
         )}
-        {totals.oldGoldPaise > 0 && row("Old gold", totals.oldGoldPaise, { minus: true })}
+        {totals.oldGoldPaise > 0 && row(t("Old gold"), totals.oldGoldPaise, { minus: true })}
         {totals.roundOffPaise !== 0 && (
           <div className="flex items-center justify-between gap-3">
-            <span className="text-muted-foreground">Round off</span>
+            <span className="text-muted-foreground">{t("Round off")}</span>
             <span className="num">
               {totals.roundOffPaise > 0 ? "+ " : "− "}
               {formatINR(Math.abs(totals.roundOffPaise))}
@@ -1140,17 +1148,17 @@ function Summary({
         )}
       </CardContent>
       <div className="mt-1 flex items-center justify-between gap-3 border-t bg-gold-soft px-4 py-3">
-        <span className="font-semibold">{isEstimate ? "Estimate total" : "Customer pays"}</span>
+        <span className="font-semibold">{t(isEstimate ? "Estimate total" : "Customer pays")}</span>
         <span className="num text-2xl font-bold text-primary">{formatINR(totals.payablePaise)}</span>
       </div>
       {!isEstimate && paid > 0 && (
         <div className="flex flex-col gap-1 px-4 pt-3 text-sm">
           <div className="flex justify-between">
-            <span className="text-muted-foreground">Paid now</span>
+            <span className="text-muted-foreground">{t("Paid now")}</span>
             <span className="num">{formatINR(paid)}</span>
           </div>
           <div className="flex justify-between font-semibold">
-            <span>Balance due</span>
+            <span>{t("Balance due")}</span>
             <span className="num">{formatINR(Math.max(totals.payablePaise - paid, 0))}</span>
           </div>
         </div>

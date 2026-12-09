@@ -39,7 +39,7 @@ export default async function CataloguePage({ params }: { params: Promise<{ id: 
           <CardTitle>Share</CardTitle>
         </CardHeader>
         <CardContent>
-          <CatalogueShare id={c.id} link={link} title={c.title} shareText={shareText} />
+          <CatalogueShare id={c.id} link={link} title={c.title} shareText={shareText} canDelete={profile.role === "owner"} />
         </CardContent>
       </Card>
 

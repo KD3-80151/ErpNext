@@ -383,6 +383,25 @@ export const catalogueItems = pgTable(
   (t) => [primaryKey({ columns: [t.catalogueId, t.itemId] })],
 );
 
+// ---------- Expenses (Step 15): money going out, for the cash book.
+export const expenses = pgTable(
+  "expenses",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    shopId: uuid("shop_id")
+      .notNull()
+      .references(() => shops.id, { onDelete: "cascade" }),
+    date: date("date", { mode: "string" }).notNull(),
+    category: text("category").notNull(),
+    amountPaise: bigint("amount_paise", { mode: "number" }).notNull(),
+    mode: paymentMode("mode").notNull().default("cash"),
+    note: text("note"),
+    createdBy: uuid("created_by").references(() => authUsers.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("expenses_shop_date_idx").on(t.shopId, t.date)],
+);
+
 export type Shop = typeof shops.$inferSelect;
 export type Profile = typeof profiles.$inferSelect;
 export type MetalRate = typeof metalRates.$inferSelect;

@@ -36,3 +36,11 @@ button keeps showing "Saving…". Refreshing the page shows the saved rates. Loo
 ## 3. Photo studio: crop to the piece automatically
 
 Done in Step 11 (09-12-2026): after background removal the piece is trimmed, centred and sized with even padding.
+
+## 4. Deferred by the owner (09-12-2026)
+
+- **Girvi (Steps 13 and 14)**: skipped for now. The owner will explain the shop's Girvi interest rules later.
+  The Girvi page and the Girvi register report stay as placeholders until then.
+- **Shop details**: phone number, address, proper shop name and logo will be filled in at the end.
+  The WhatsApp "Enquire" button on catalogues appears once the shop phone is set.
+- **Owner's own changes and enhancements**: to be listed at the end, after Step 17.

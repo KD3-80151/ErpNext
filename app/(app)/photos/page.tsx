@@ -4,6 +4,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getSession } from "@/lib/auth";
 import { getPhotoItem, recentStudioPhotos } from "@/lib/photos";
 import { isUuid } from "@/lib/stock";
+import { genAiConfig } from "@/lib/services/image-gen";
+import { aiPhotosLeft } from "./ai-actions";
 import { StudioTabs } from "./studio-tabs";
 
 export const metadata = { title: "Photos" };
@@ -12,15 +14,20 @@ export default async function PhotosPage({ searchParams }: { searchParams: Promi
   const { profile, shop } = await getSession();
   if (!profile || !shop) return null;
   const { item } = await searchParams;
-  const [initialItem, recent] = await Promise.all([
+  const gen = genAiConfig();
+  const [initialItem, recent, left] = await Promise.all([
     typeof item === "string" && isUuid(item) ? getPhotoItem(profile.shopId, item) : null,
     recentStudioPhotos(profile.shopId),
+    gen.enabled ? aiPhotosLeft() : 0,
   ]);
+  const ai = gen.enabled
+    ? { left, dailyLimit: gen.dailyLimit, problem: gen.problem, testMode: gen.service?.name === "Test mode" }
+    : null;
 
   return (
     <div className="flex flex-col gap-5">
       <PageHeader title="Photo studio" description="Clean catalogue photos: remove the background, pick a backdrop, add your logo, save to the item." />
-      <StudioTabs key={initialItem?.id ?? "none"} shopId={profile.shopId} logoUrl={shop.logoUrl} initialItem={initialItem} />
+      <StudioTabs key={initialItem?.id ?? "none"} shopId={profile.shopId} logoUrl={shop.logoUrl} initialItem={initialItem} ai={ai} />
 
       <Card>
         <CardHeader>

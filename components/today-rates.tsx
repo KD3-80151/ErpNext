@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { formatDate } from "@/lib/date";
 import { formatINR } from "@/lib/money";
 import { GOLD_FIELDS, SILVER_FIELDS, rateKey } from "@/lib/rate-config";
+import { getT } from "@/lib/i18n-server";
 import { marketRates } from "@/lib/services/market-rates";
 
 type Props = {
@@ -15,7 +16,8 @@ type Props = {
 };
 
 /** The shop's own rates for today: gold per gram, silver per kg. */
-export function TodayRates({ date, rates, isOwner, showUpdateLink = true }: Props) {
+export async function TodayRates({ date, rates, isOwner, showUpdateLink = true }: Props) {
+  const t = await getT();
   const goldSet = GOLD_FIELDS.some((f) => rates[rateKey(f.metal, f.purity)]);
   const silverSet = SILVER_FIELDS.some((f) => rates[rateKey(f.metal, f.purity)]);
   const missing = [!goldSet && "gold", !silverSet && "silver"].filter(Boolean) as string[];
@@ -25,11 +27,13 @@ export function TodayRates({ date, rates, isOwner, showUpdateLink = true }: Prop
       <CardHeader className="flex flex-row items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Store className="size-4 text-primary" />
-          <CardTitle>Our rates · {formatDate(date)}</CardTitle>
+          <CardTitle>
+            {t("Our rates")} · {formatDate(date)}
+          </CardTitle>
         </div>
         {showUpdateLink && isOwner && (
           <Link href="/rates" className="text-sm font-medium text-primary underline">
-            Update
+            {t("Update")}
           </Link>
         )}
       </CardHeader>
@@ -57,7 +61,7 @@ export function TodayRates({ date, rates, isOwner, showUpdateLink = true }: Prop
                 key={f.label}
                 label={f.label}
                 value={v ? formatINR(v) : "—"}
-                unit={f.metal === "silver" ? "per kg" : "per gram"}
+                unit={t(f.metal === "silver" ? "per kg" : "per gram")}
                 muted={!v}
               />
             );
@@ -80,7 +84,7 @@ function RateTile({ label, value, unit, muted }: { label: string; value: string;
 
 /** Live international rates converted to rupees (server component, loads separately). */
 export async function MarketRatesCard() {
-  const m = await marketRates.getRates();
+  const [m, t] = await Promise.all([marketRates.getRates(), getT()]);
   const time = m?.updatedAt
     ? new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", day: "2-digit", month: "short" }).format(new Date(m.updatedAt))
     : null;
@@ -89,7 +93,7 @@ export async function MarketRatesCard() {
       <CardHeader>
         <div className="flex items-center gap-2">
           <Globe className="size-4 text-[oklch(0.6_0.12_75)]" />
-          <CardTitle>Live market rate</CardTitle>
+          <CardTitle>{t("Live market rate")}</CardTitle>
         </div>
         <CardDescription>
           {m
@@ -99,10 +103,10 @@ export async function MarketRatesCard() {
       </CardHeader>
       {m && (
         <CardContent className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <RateTile label="Gold 24K" value={formatINR(Math.round(m.goldPerGramPaise / 100) * 100)} unit="per gram" />
-          <RateTile label="Gold 24K" value={formatINR(Math.round(m.goldPerGramPaise / 10) * 100)} unit="per 10 grams" />
-          <RateTile label="Gold 22K (91.6%)" value={formatINR(Math.round((m.goldPerGramPaise * 0.916) / 100) * 100)} unit="per gram" />
-          <RateTile label="Silver 999" value={formatINR(Math.round(m.silverPerKgPaise / 100) * 100)} unit="per kg" />
+          <RateTile label="Gold 24K" value={formatINR(Math.round(m.goldPerGramPaise / 100) * 100)} unit={t("per gram")} />
+          <RateTile label="Gold 24K" value={formatINR(Math.round(m.goldPerGramPaise / 10) * 100)} unit={t("per 10 grams")} />
+          <RateTile label="Gold 22K (91.6%)" value={formatINR(Math.round((m.goldPerGramPaise * 0.916) / 100) * 100)} unit={t("per gram")} />
+          <RateTile label="Silver 999" value={formatINR(Math.round(m.silverPerKgPaise / 100) * 100)} unit={t("per kg")} />
         </CardContent>
       )}
     </Card>

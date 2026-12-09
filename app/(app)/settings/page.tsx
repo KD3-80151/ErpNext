@@ -1,3 +1,5 @@
+import { DatabaseBackup } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getSession } from "@/lib/auth";
 import { getLabelSettings } from "@/lib/label";
@@ -7,14 +9,18 @@ import { CustomPuritiesForm } from "./custom-purities-form";
 import { LabelForm } from "./label-form";
 import { TermsForm } from "./terms-form";
 import { LogoUploader } from "./logo-uploader";
+import { PasswordForm } from "./password-form";
 import { SettingsForm } from "./settings-form";
+import { staffList } from "./staff-actions";
+import { StaffPanel } from "./staff-panel";
 
 export const metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
-  const { profile, shop } = await getSession();
+  const { user, profile, shop } = await getSession();
   if (!profile || !shop) return null;
   const isOwner = profile.role === "owner";
+  const members = isOwner ? await staffList() : [];
 
   return (
     <div className="flex flex-col gap-6">
@@ -90,6 +96,45 @@ export default async function SettingsPage() {
           <TermsForm key={shop.updatedAt.toISOString()} terms={getInvoiceTerms(shop.settings)} readOnly={!isOwner} />
         </CardContent>
       </Card>
+
+      {isOwner && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Staff</CardTitle>
+            <CardDescription>Give each person their own login. You set a starting password and tell them; they can change it.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <StaffPanel members={members} myId={user.id} />
+          </CardContent>
+        </Card>
+      )}
+
+      <Card>
+        <CardHeader>
+          <CardTitle>My password</CardTitle>
+          <CardDescription>{user.email}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <PasswordForm />
+        </CardContent>
+      </Card>
+
+      {isOwner && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Backup</CardTitle>
+            <CardDescription>
+              Download all your shop&apos;s data (bills, stock, customers, rates, expenses…) as one zip file. Keep a copy
+              every week, for example in Google Drive.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <a href="/settings/backup" className={buttonVariants({ variant: "outline", size: "lg" })}>
+              <DatabaseBackup /> Download backup
+            </a>
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>

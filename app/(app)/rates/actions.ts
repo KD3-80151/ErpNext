@@ -3,7 +3,7 @@
 import { sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
-import { metalRates } from "@/db/schema";
+import { auditLog, metalRates } from "@/db/schema";
 import { getSession } from "@/lib/auth";
 import { todayIST } from "@/lib/date";
 import { rupeesToPaise } from "@/lib/money";
@@ -50,6 +50,14 @@ export async function saveTodayRates(_prev: RatesState, formData: FormData): Pro
         createdBy: sql`excluded.created_by`,
       },
     });
+
+  await db.insert(auditLog).values({
+    shopId: profile.shopId,
+    userId: user.id,
+    action: "save",
+    entity: "rates",
+    data: { date, rates: Object.fromEntries(rows.map((r) => [`${r.metal} ${r.purity}`, r.ratePerGramPaise])) },
+  });
 
   revalidatePath("/rates");
   revalidatePath("/dashboard");

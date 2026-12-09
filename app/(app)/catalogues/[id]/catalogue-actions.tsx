@@ -8,7 +8,19 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { deleteCatalogue } from "../actions";
 
-export function CatalogueShare({ id, link, title, shareText }: { id: string; link: string; title: string; shareText: string }) {
+export function CatalogueShare({
+  id,
+  link,
+  title,
+  shareText,
+  canDelete,
+}: {
+  id: string;
+  link: string;
+  title: string;
+  shareText: string;
+  canDelete: boolean;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [deleting, startDelete] = useTransition();
@@ -78,7 +90,7 @@ export function CatalogueShare({ id, link, title, shareText }: { id: string; lin
         <Button variant="outline" className="h-11 justify-start" onClick={sharePdf} disabled={busy}>
           <Share2 /> {busy ? "Making PDF…" : "Share PDF"}
         </Button>
-        <Button
+        {canDelete && <Button
           variant="destructive"
           className="h-11 justify-start"
           disabled={deleting}
@@ -95,7 +107,7 @@ export function CatalogueShare({ id, link, title, shareText }: { id: string; lin
           }}
         >
           <Trash2 /> Delete
-        </Button>
+        </Button>}
       </div>
     </div>
   );

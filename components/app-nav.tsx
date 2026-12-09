@@ -8,8 +8,12 @@ import { cn } from "@/lib/utils";
 import { BOTTOM_NAV_HREFS, BrandIcon, NAV_ITEMS } from "@/lib/nav";
 import { logout } from "@/app/auth/actions";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { LanguageToggle, useT } from "@/components/language";
 
 type Props = { shopName: string; userName: string; role: "owner" | "staff"; logoUrl: string | null };
+
+/** Menu items this person may use (staff do not see owner-only pages). */
+const itemsFor = (role: "owner" | "staff") => NAV_ITEMS.filter((i) => !i.ownerOnly || role === "owner");
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(href + "/");
@@ -31,6 +35,7 @@ function ShopMark({ logoUrl, className }: { logoUrl: string | null; className?: 
 /** Left sidebar for tablets/desktops (md and up). */
 export function Sidebar({ shopName, userName, role, logoUrl }: Props) {
   const pathname = usePathname();
+  const t = useT();
   return (
     <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground md:flex">
       <div className="flex items-center gap-3 px-5 pt-6 pb-5">
@@ -38,7 +43,7 @@ export function Sidebar({ shopName, userName, role, logoUrl }: Props) {
         <div className="min-w-0">
           <p className="truncate font-semibold text-sidebar-accent-foreground">{shopName}</p>
           <p className="truncate text-xs text-sidebar-foreground/70">
-            {userName} · {role === "owner" ? "Owner" : "Staff"}
+            {userName} · {t(role === "owner" ? "Owner" : "Staff")}
           </p>
         </div>
       </div>
@@ -48,12 +53,12 @@ export function Sidebar({ shopName, userName, role, logoUrl }: Props) {
           href="/billing/new"
           className="flex h-11 items-center justify-center gap-2 rounded-xl bg-sidebar-primary font-semibold text-sidebar-primary-foreground shadow-sm transition hover:brightness-105"
         >
-          <Plus className="size-5" /> New bill
+          <Plus className="size-5" /> {t("New bill")}
         </Link>
       </div>
 
       <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3">
-        {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+        {itemsFor(role).map(({ href, label, icon: Icon }) => {
           const active = isActive(pathname, href);
           return (
             <Link
@@ -68,18 +73,21 @@ export function Sidebar({ shopName, userName, role, logoUrl }: Props) {
             >
               {active && <span className="absolute inset-y-2 left-0 w-1 rounded-full bg-sidebar-primary" />}
               <Icon className={cn("size-[18px]", active && "text-sidebar-primary")} />
-              {label}
+              {t(label)}
             </Link>
           );
         })}
       </nav>
 
-      <form action={logout} className="border-t border-sidebar-border p-3">
+      <div className="border-t border-sidebar-border p-3 pb-0">
+        <LanguageToggle className="text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground" />
+      </div>
+      <form action={logout} className="p-3 pt-0">
         <button
           type="submit"
           className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-sm text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground"
         >
-          <LogOut className="size-[18px]" /> Log out
+          <LogOut className="size-[18px]" /> {t("Log out")}
         </button>
       </form>
     </aside>
@@ -89,6 +97,7 @@ export function Sidebar({ shopName, userName, role, logoUrl }: Props) {
 /** Top bar + bottom tab bar for phones (below md). */
 export function MobileNav({ shopName, userName, role, logoUrl }: Props) {
   const pathname = usePathname();
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [left, right] = [BOTTOM_NAV_HREFS.slice(0, 2), BOTTOM_NAV_HREFS.slice(2)];
   const item = (href: string) => NAV_ITEMS.find((i) => i.href === href)!;
@@ -109,7 +118,7 @@ export function MobileNav({ shopName, userName, role, logoUrl }: Props) {
         <span className={cn("flex h-7 w-12 items-center justify-center rounded-full", active && "bg-primary/10")}>
           <Icon className="size-5" />
         </span>
-        {label}
+        {t(label)}
       </Link>
     );
   };
@@ -121,7 +130,7 @@ export function MobileNav({ shopName, userName, role, logoUrl }: Props) {
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">{shopName}</p>
           <p className="truncate text-[11px] text-muted-foreground">
-            {userName} · {role === "owner" ? "Owner" : "Staff"}
+            {userName} · {t(role === "owner" ? "Owner" : "Staff")}
           </p>
         </div>
       </header>
@@ -136,7 +145,7 @@ export function MobileNav({ shopName, userName, role, logoUrl }: Props) {
               className="-mt-5 flex size-14 flex-col items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/30 ring-4 ring-background active:scale-95"
             >
               <Plus className="size-6" />
-              <span className="text-[10px] font-semibold leading-none">Bill</span>
+              <span className="text-[10px] font-semibold leading-none">{t("Bill")}</span>
             </Link>
           </div>
           {right.slice(0, 1).map(tab)}
@@ -150,14 +159,14 @@ export function MobileNav({ shopName, userName, role, logoUrl }: Props) {
               <span className={cn("flex h-7 w-12 items-center justify-center rounded-full", moreActive && "bg-primary/10")}>
                 <Menu className="size-5" />
               </span>
-              More
+              {t("More")}
             </SheetTrigger>
             <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto rounded-t-3xl pb-[calc(1rem+env(safe-area-inset-bottom))]">
               <SheetHeader>
-                <SheetTitle>Menu</SheetTitle>
+                <SheetTitle>{t("Menu")}</SheetTitle>
               </SheetHeader>
               <div className="grid grid-cols-3 gap-2 px-4">
-                {NAV_ITEMS.map(({ href, label, icon: Icon }) => (
+                {itemsFor(role).map(({ href, label, icon: Icon }) => (
                   <Link
                     key={href}
                     href={href}
@@ -168,16 +177,19 @@ export function MobileNav({ shopName, userName, role, logoUrl }: Props) {
                     )}
                   >
                     <Icon className="size-5" />
-                    {label}
+                    {t(label)}
                   </Link>
                 ))}
+              </div>
+              <div className="px-4 pt-2">
+                <LanguageToggle className="justify-center rounded-xl border text-muted-foreground" />
               </div>
               <form action={logout} className="px-4 pt-2">
                 <button
                   type="submit"
                   className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border text-sm text-muted-foreground"
                 >
-                  <LogOut className="size-4" /> Log out
+                  <LogOut className="size-4" /> {t("Log out")}
                 </button>
               </form>
             </SheetContent>

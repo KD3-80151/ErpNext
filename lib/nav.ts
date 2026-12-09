@@ -1,6 +1,7 @@
 import {
   BarChart3,
   BookImage,
+  History,
   Gem,
   Camera,
   HandCoins,
@@ -13,7 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-export type NavItem = { href: string; label: string; icon: LucideIcon };
+export type NavItem = { href: string; label: string; icon: LucideIcon; ownerOnly?: boolean };
 
 export const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -24,7 +25,8 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/girvi", label: "Girvi", icon: HandCoins },
   { href: "/photos", label: "Photos", icon: Camera },
   { href: "/catalogues", label: "Catalogues", icon: BookImage },
-  { href: "/reports", label: "Reports", icon: BarChart3 },
+  { href: "/reports", label: "Reports", icon: BarChart3, ownerOnly: true },
+  { href: "/activity", label: "Activity", icon: History, ownerOnly: true },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
